@@ -31,6 +31,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -167,6 +171,59 @@ h3 {
   padding: 7px 12px;
   background: var(--color-muted);
   color: var(--color-muted-foreground);
+}
+
+.session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.session-email {
+  max-width: 32ch;
+  overflow: hidden;
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-section {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.auth-intro {
+  max-width: 68ch;
+}
+
+.auth-intro h2 {
+  margin-bottom: var(--space-2);
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+}
+
+.auth-intro p:last-child {
+  margin-bottom: 0;
+  color: var(--color-muted-foreground);
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.inventory-panel[aria-busy="true"] {
+  opacity: 0.7;
 }
 
 .intro {
@@ -527,6 +584,18 @@ noscript {
 @media (max-width: 820px) {
   .workspace {
     grid-template-columns: 1fr;
+  }
+
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .header-inner {
+    flex-wrap: wrap;
+  }
+
+  .session-bar {
+    justify-content: flex-start;
   }
 
   .intro {

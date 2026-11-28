@@ -7,7 +7,7 @@ Mini Inventario es una web para que una persona autenticada registre sus product
 ## Decisiones de producto
 
 - Cada usuario tiene un inventario privado e independiente; no hay espacios compartidos ni roles.
-- El acceso usa email y contraseña de Supabase Auth. La creación de cuentas queda fuera de este MVP.
+- El acceso usa email y contraseña de Supabase Auth. La web permite crear una cuenta y los usuarios de prueba también pueden aprovisionarse en Supabase.
 - El SKU se recorta, se convierte a mayúsculas y debe ser único dentro del inventario de cada usuario.
 - `cantidad` y `minimo` son números enteros mayores o iguales que cero.
 - Un producto está por debajo del mínimo solo cuando `cantidad < minimo`; la igualdad no cuenta como stock bajo.
@@ -18,7 +18,7 @@ Mini Inventario es una web para que una persona autenticada registre sus product
 | Pregunta | Decisión para el MVP |
 | --- | --- |
 | ¿Los usuarios comparten inventario? | No. Cada usuario ve y modifica solo sus productos. |
-| ¿Cómo se crean las cuentas? | Se aprovisionan en Supabase; la web solo ofrece inicio de sesión. |
+| ¿Cómo se crean las cuentas? | Desde el formulario de registro de la web o aprovisionándolas en Supabase; los usuarios de prueba se crean confirmados manualmente. |
 | ¿Qué pasa con dos SKU iguales? | Se rechaza el segundo dentro del mismo usuario, sin importar mayúsculas o minúsculas. |
 | ¿Se pueden editar todos los campos? | En este MVP solo se actualiza la cantidad; nombre, SKU y mínimo se definen al registrar. |
 | ¿Cuándo se alerta por stock bajo? | Cuando `cantidad < minimo`, no cuando son iguales. |

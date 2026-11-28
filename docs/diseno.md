@@ -4,7 +4,7 @@
 
 - Node.js 22 y Express para servir la página y los archivos estáticos.
 - HTML, CSS y JavaScript en el navegador, sin framework frontend.
-- Supabase Auth para inicio de sesión con email y contraseña.
+- Supabase Auth para registro e inicio de sesión con email y contraseña.
 - Supabase Postgres para almacenar productos y aplicar RLS.
 - Express no expone un API de negocio ni contiene la clave `service_role`; el navegador usa la clave pública anónima y el JWT del usuario.
 
@@ -53,23 +53,37 @@ create table public.productos (
 create unique index productos_user_sku_uniq
   on public.productos (user_id, lower(sku));
 
+create index productos_user_created_at_idx
+  on public.productos (user_id, created_at desc);
+
 alter table public.productos enable row level security;
+
+revoke all on table public.productos from anon, authenticated;
+grant select, insert, update, delete on table public.productos to authenticated;
 
 create policy "productos_propios_select"
   on public.productos for select
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
 create policy "productos_propios_insert"
   on public.productos for insert
-  with check (auth.uid() = user_id);
+  to authenticated
+  with check ((select auth.uid()) = user_id);
 
 create policy "productos_propios_update"
   on public.productos for update
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy "productos_propios_delete"
+  on public.productos for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
 ```
 
-No se crea una política de borrado porque el MVP no incluye eliminar productos.
+La interfaz no ofrece borrar productos, pero la política de `DELETE` queda creada para cumplir el ejercicio del Día 4 y mantener la autorización por propietario.
 
 ## Validaciones por capa
 
@@ -77,7 +91,7 @@ No se crea una política de borrado porque el MVP no incluye eliminar productos.
 | --- | --- |
 | HTML/JavaScript | Campos obligatorios, recorte de texto, SKU en mayúsculas, enteros no negativos, cancelación de edición y mensajes de error legibles |
 | Supabase Auth | Credenciales válidas y existencia de una sesión vigente |
-| RLS de Postgres | Que `user_id` de cada fila coincida con `auth.uid()` para leer, insertar o actualizar |
+| RLS de Postgres | Que `user_id` de cada fila coincida con `auth.uid()` para leer, insertar, actualizar o borrar |
 | Restricciones de Postgres | Longitudes, formato de SKU, valores enteros no negativos, unicidad de SKU por usuario y fecha automática |
 | Express | Entrega de estáticos y configuración pública; no acepta operaciones de inventario ni secretos privilegiados |
 
@@ -99,11 +113,14 @@ La validación del navegador mejora la experiencia, pero nunca sustituye RLS ni 
 - Intentar inserciones directas con `user_id` ajeno, SKU duplicado, valores negativos y decimales; Postgres debe rechazarlas.
 - Comprobar que `cantidad = minimo` no activa stock bajo y que `cantidad < minimo` sí lo hace.
 - Revisar que el repositorio y el navegador no reciban una clave `service_role`.
+- Verificar con dos usuarios que cada sesión solo lee y modifica sus propias filas.
+- Comprobar que `SELECT`, `INSERT`, `UPDATE` y `DELETE` conservan el aislamiento por propietario.
 
 ## Correcciones sobre la propuesta inicial
 
 1. **API de Express con clave privilegiada:** la primera propuesta centralizaba todo el CRUD en Express usando `service_role`. Se corrigió para que Express solo sirva la web y el navegador use Supabase con RLS. La razón es reducir superficie de ataque, evitar manejar secretos privilegiados y no agregar una capa de sesión innecesaria.
 2. **Regla de stock por igualdad:** la primera propuesta usaba `cantidad <= minimo`. Se corrigió a `cantidad < minimo` porque el requisito dice «por debajo del mínimo»; un producto exactamente en el mínimo no debe alertarse.
+3. **Cuentas y borrado:** la propuesta inicial dejaba el alta fuera del MVP y no creaba política de borrado. El Día 4 incorpora registro desde la web y una política `DELETE`, aunque la interfaz no expone esa acción.
 
 ## Diagrama de la tabla
 

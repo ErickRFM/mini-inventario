@@ -4,9 +4,31 @@ import {
   esStockBajo,
   listarProductos
 } from "./productos.js";
+import {
+  cerrarSesion,
+  iniciarSesion,
+  observarSesion,
+  obtenerSesion,
+  registrarUsuario
+} from "./auth.js";
+import { clienteSupabase, errorClienteSupabase } from "./supabase.js";
 
+const authView = document.querySelector("#auth-view");
+const authLoading = document.querySelector("#auth-loading");
+const authFeedback = document.querySelector("#auth-feedback");
+const loginForm = document.querySelector("#login-form");
+const registerForm = document.querySelector("#register-form");
+const loginButton = document.querySelector("#login-button");
+const registerButton = document.querySelector("#register-button");
+const logoutButton = document.querySelector("#logout-button");
+const sessionBar = document.querySelector("#session-bar");
+const anonymousBadge = document.querySelector("#anonymous-badge");
+const userEmail = document.querySelector("#user-email");
+const appView = document.querySelector("#app-view");
+const inventoryPanel = document.querySelector("#inventory-panel");
 const form = document.querySelector("#product-form");
 const formError = document.querySelector("#form-error");
+const addButton = document.querySelector("#add-button");
 const feedback = document.querySelector("#feedback");
 const productList = document.querySelector("#product-list");
 const emptyState = document.querySelector("#empty-state");
@@ -17,9 +39,56 @@ const lowStockCount = document.querySelector("#low-stock-count");
 const totalUnits = document.querySelector("#total-units");
 const listCount = document.querySelector("#list-count");
 
+let sesionActiva = false;
+let secuenciaRender = 0;
+let usuarioActivoId = null;
+let generacionSesion = 0;
+
 function mostrarFeedback(message, isError = false) {
   feedback.textContent = message;
   feedback.classList.toggle("feedback-error", isError);
+}
+
+function mostrarFeedbackAuth(message, isError = false) {
+  authFeedback.textContent = message;
+  authFeedback.hidden = !message;
+  authFeedback.classList.toggle("feedback-error", isError);
+}
+
+function limpiarInventario() {
+  secuenciaRender += 1;
+  productList.replaceChildren();
+  totalProducts.textContent = "0";
+  lowStockCount.textContent = "0";
+  totalUnits.textContent = "0";
+  listCount.textContent = "0";
+  feedback.textContent = "";
+  feedback.classList.remove("feedback-error");
+  emptyTitle.textContent = "Tu inventario está vacío";
+  emptyText.textContent = "Agrega tu primer producto con el formulario.";
+  emptyState.hidden = true;
+  inventoryPanel.removeAttribute("aria-busy");
+  addButton.disabled = false;
+}
+
+function mostrarAutenticacion(message = "", isError = false) {
+  generacionSesion += 1;
+  usuarioActivoId = null;
+  sesionActiva = false;
+  limpiarInventario();
+  form.reset();
+  limpiarErrores();
+  appView.hidden = true;
+  authView.hidden = false;
+  authLoading.hidden = true;
+  sessionBar.hidden = true;
+  anonymousBadge.hidden = false;
+  loginForm.reset();
+  registerForm.reset();
+  for (const authForm of [loginForm, registerForm]) {
+    for (const input of authForm.elements) input.removeAttribute("aria-invalid");
+  }
+  mostrarFeedbackAuth(message, isError);
 }
 
 function limpiarErrores() {
@@ -46,6 +115,32 @@ function mostrarErrorFormulario(error) {
   }
 }
 
+function mostrarErrorAuth(authForm, error) {
+  for (const input of authForm.elements) input.removeAttribute("aria-invalid");
+  mostrarFeedbackAuth(error.message, true);
+  if (error.field && authForm.elements[error.field]) {
+    const input = authForm.elements[error.field];
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", "auth-feedback");
+    input.focus();
+  }
+}
+
+async function conOperacion(button, action) {
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  try {
+    return await action();
+  } finally {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }
+}
+
+function sesionSigueActiva(generacion) {
+  return sesionActiva && generacion === generacionSesion;
+}
+
 function crearEditor(product) {
   const editForm = document.createElement("form");
   editForm.className = "inline-edit";
@@ -64,6 +159,7 @@ function crearEditor(product) {
   input.name = "cantidad";
   input.type = "number";
   input.min = "0";
+  input.max = "2147483647";
   input.step = "1";
   input.inputMode = "numeric";
   input.value = String(product.cantidad);
@@ -99,20 +195,26 @@ function crearEditor(product) {
     input.focus();
   });
 
-  editForm.addEventListener("submit", (event) => {
+  editForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    const generacion = generacionSesion;
     error.textContent = "";
     input.removeAttribute("aria-invalid");
-    try {
-      actualizarCantidad(product.id, input.value);
-      renderizar();
-      mostrarFeedback(`Cantidad de ${product.nombre} actualizada.`);
-      document.getElementById(`cantidad-${product.id}`)?.focus();
-    } catch (updateError) {
-      error.textContent = updateError.message;
-      input.setAttribute("aria-invalid", "true");
-      input.focus();
-    }
+    await conOperacion(button, async () => {
+      try {
+        await actualizarCantidad(product.id, input.value, clienteSupabase);
+        if (!sesionSigueActiva(generacion)) return;
+        await renderizar();
+        if (!sesionSigueActiva(generacion)) return;
+        mostrarFeedback(`Cantidad de ${product.nombre} actualizada.`);
+        document.getElementById(`cantidad-${product.id}`)?.focus();
+      } catch (updateError) {
+        if (!sesionSigueActiva(generacion)) return;
+        error.textContent = updateError.message;
+        input.setAttribute("aria-invalid", "true");
+        input.focus();
+      }
+    });
   });
 
   return editForm;
@@ -156,23 +258,7 @@ function crearTarjeta(product) {
   return card;
 }
 
-function renderizar() {
-  let products;
-  try {
-    products = listarProductos();
-  } catch (error) {
-    productList.replaceChildren();
-    totalProducts.textContent = "0";
-    lowStockCount.textContent = "0";
-    totalUnits.textContent = "0";
-    listCount.textContent = "0";
-    emptyTitle.textContent = "No se pudo cargar el inventario";
-    emptyText.textContent = error.message;
-    emptyState.hidden = false;
-    mostrarFeedback(error.message, true);
-    return;
-  }
-
+function renderizarProductos(products) {
   const lowStockProducts = products.filter(esStockBajo);
   totalProducts.textContent = String(products.length);
   lowStockCount.textContent = String(lowStockProducts.length);
@@ -184,18 +270,138 @@ function renderizar() {
   emptyState.hidden = products.length > 0;
 }
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  limpiarErrores();
+async function renderizar() {
+  if (!sesionActiva || !clienteSupabase) return;
+  const secuencia = ++secuenciaRender;
+  inventoryPanel.setAttribute("aria-busy", "true");
+  addButton.disabled = true;
+  emptyState.hidden = false;
+  emptyTitle.textContent = "Cargando inventario…";
+  emptyText.textContent = "Consultando tus productos en Supabase.";
   try {
-    const product = agregarProducto(Object.fromEntries(new FormData(form)));
-    form.reset();
-    renderizar();
-    mostrarFeedback(`${product.nombre} se agregó al inventario.`);
-    form.elements.nombre.focus();
+    const products = await listarProductos(clienteSupabase);
+    if (secuencia !== secuenciaRender || !sesionActiva) return;
+    renderizarProductos(products);
+    mostrarFeedback("");
   } catch (error) {
-    mostrarErrorFormulario(error);
+    if (secuencia !== secuenciaRender || !sesionActiva) return;
+    productList.replaceChildren();
+    totalProducts.textContent = "0";
+    lowStockCount.textContent = "0";
+    totalUnits.textContent = "0";
+    listCount.textContent = "0";
+    emptyTitle.textContent = "No se pudo cargar el inventario";
+    emptyText.textContent = error.message;
+    emptyState.hidden = false;
+    mostrarFeedback(error.message, true);
+  } finally {
+    if (secuencia === secuenciaRender && sesionActiva) {
+      inventoryPanel.removeAttribute("aria-busy");
+      addButton.disabled = false;
+    }
   }
+}
+
+async function mostrarInventario(session) {
+  if (!session) {
+    mostrarAutenticacion();
+    return;
+  }
+  const nuevoUsuarioId = session.user?.id ?? "";
+  if (nuevoUsuarioId !== usuarioActivoId) {
+    generacionSesion += 1;
+    usuarioActivoId = nuevoUsuarioId;
+    limpiarInventario();
+    form.reset();
+    limpiarErrores();
+  }
+  sesionActiva = true;
+  secuenciaRender += 1;
+  authView.hidden = true;
+  appView.hidden = false;
+  sessionBar.hidden = false;
+  anonymousBadge.hidden = true;
+  userEmail.textContent = session.user?.email ?? "";
+  await renderizar();
+}
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  mostrarFeedbackAuth("");
+  const boton = loginButton;
+  const otroBoton = registerButton;
+  boton.disabled = true;
+  otroBoton.disabled = true;
+  try {
+    const session = await iniciarSesion(
+      loginForm.elements.email.value,
+      loginForm.elements.password.value
+    );
+    loginForm.reset();
+    await mostrarInventario(session);
+  } catch (error) {
+    mostrarErrorAuth(loginForm, error);
+  } finally {
+    boton.disabled = false;
+    otroBoton.disabled = false;
+  }
+});
+
+registerForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  mostrarFeedbackAuth("");
+  const boton = registerButton;
+  const otroBoton = loginButton;
+  boton.disabled = true;
+  otroBoton.disabled = true;
+  try {
+    const { session } = await registrarUsuario(
+      registerForm.elements.email.value,
+      registerForm.elements.password.value
+    );
+    registerForm.reset();
+    if (session) {
+      await mostrarInventario(session);
+    } else {
+      mostrarAutenticacion("Cuenta creada. Revisa tu correo y confirma la cuenta antes de iniciar sesión.");
+    }
+  } catch (error) {
+    mostrarErrorAuth(registerForm, error);
+  } finally {
+    boton.disabled = false;
+    otroBoton.disabled = false;
+  }
+});
+
+logoutButton.addEventListener("click", async () => {
+  await conOperacion(logoutButton, async () => {
+    try {
+      await cerrarSesion();
+      mostrarAutenticacion("Sesión cerrada correctamente.");
+    } catch (error) {
+      mostrarFeedback(error.message, true);
+    }
+  });
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const generacion = generacionSesion;
+  limpiarErrores();
+  await conOperacion(addButton, async () => {
+    try {
+      const product = await agregarProducto(Object.fromEntries(new FormData(form)), clienteSupabase);
+      if (!sesionSigueActiva(generacion)) return;
+      form.reset();
+      await renderizar();
+      if (!sesionSigueActiva(generacion)) return;
+      mostrarFeedback(`${product.nombre} se agregó al inventario.`);
+      form.elements.nombre.focus();
+    } catch (error) {
+      if (!sesionSigueActiva(generacion)) return;
+      mostrarErrorFormulario(error);
+    }
+  });
 });
 
 for (const field of ["nombre", "sku", "cantidad", "minimo"]) {
@@ -206,4 +412,30 @@ for (const field of ["nombre", "sku", "cantidad", "minimo"]) {
   });
 }
 
-renderizar();
+for (const authForm of [loginForm, registerForm]) {
+  for (const input of authForm.elements) {
+    input.addEventListener("input", () => input.removeAttribute("aria-invalid"));
+  }
+}
+
+async function iniciarAplicacion() {
+  if (!clienteSupabase) {
+    mostrarAutenticacion(errorClienteSupabase ?? "Supabase no está configurado en este servidor.", true);
+    return;
+  }
+  try {
+    const session = await obtenerSesion();
+    await mostrarInventario(session);
+  } catch (error) {
+    mostrarAutenticacion(error.message, true);
+  }
+  observarSesion((session) => {
+    if (session) {
+      void mostrarInventario(session);
+    } else {
+      mostrarAutenticacion("Tu sesión finalizó. Inicia sesión de nuevo.");
+    }
+  });
+}
+
+iniciarAplicacion();

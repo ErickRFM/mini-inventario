@@ -3,9 +3,11 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Mini Inventario: registra productos y controla existencias en tu navegador.">
+    <meta name="description" content="Mini Inventario: registra productos y controla existencias en un inventario privado.">
     <title>Mini Inventario</title>
     <link rel="stylesheet" href="/styles.css">
+    <script src="/vendor/supabase.js"></script>
+    <script src="/config.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -19,102 +21,157 @@
             </svg>
           </span>
           <div>
-            <p class="eyebrow">Día 3 · versión local</p>
+            <p class="eyebrow">Día 4 · Supabase</p>
             <h1>Mini Inventario</h1>
           </div>
         </div>
-        <span class="local-badge">Datos en este navegador</span>
+        <div id="session-bar" class="session-bar" hidden>
+          <span class="local-badge">Inventario privado</span>
+          <span class="session-email">Sesión: <strong id="user-email"></strong></span>
+          <button id="logout-button" class="button button-secondary" type="button">Cerrar sesión</button>
+        </div>
+        <span id="anonymous-badge" class="local-badge">Acceso seguro</span>
       </div>
     </header>
 
     <main id="contenido" class="shell">
-      <section class="intro" aria-labelledby="intro-title">
-        <div>
-          <h2 id="intro-title">Controla tus existencias</h2>
-          <p>Registra productos, actualiza cantidades y detecta los que están por debajo del mínimo.</p>
+      <section id="auth-view" class="auth-section" aria-labelledby="auth-title">
+        <div class="auth-intro">
+          <p class="eyebrow">Tu inventario, solo tuyo</p>
+          <h2 id="auth-title">Inicia sesión o crea tu cuenta</h2>
+          <p>Cada usuario ve y modifica únicamente sus propios productos. La base de datos aplica las mismas reglas de aislamiento.</p>
         </div>
-        <p class="scope-note">Sin inicio de sesión todavía. Nada sale de este navegador.</p>
-      </section>
-
-      <section class="summary" aria-label="Resumen del inventario">
-        <article class="summary-card">
-          <p class="summary-label">Productos</p>
-          <p class="summary-value" id="total-products">0</p>
-        </article>
-        <article class="summary-card summary-card-alert">
-          <p class="summary-label">Stock bajo</p>
-          <p class="summary-value" id="low-stock-count">0</p>
-        </article>
-        <article class="summary-card">
-          <p class="summary-label">Unidades totales</p>
-          <p class="summary-value" id="total-units">0</p>
-        </article>
-      </section>
-
-      <div class="workspace">
-        <section class="panel" aria-labelledby="form-title">
-          <div class="panel-heading">
-            <p class="eyebrow">Nuevo registro</p>
-            <h2 id="form-title">Agregar producto</h2>
-          </div>
-          <form id="product-form" novalidate>
-            <p id="form-error" class="form-error" role="alert" hidden></p>
-            <div class="field">
-              <label for="nombre">Nombre <span aria-hidden="true">*</span></label>
-              <input id="nombre" name="nombre" type="text" maxlength="120" autocomplete="off" aria-describedby="nombre-error" required>
-              <p id="nombre-error" class="field-error" role="alert"></p>
+        <p id="auth-loading" class="feedback" role="status">Comprobando tu sesión…</p>
+        <p id="auth-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+        <div class="auth-grid">
+          <section class="panel" aria-labelledby="login-title">
+            <div class="panel-heading">
+              <p class="eyebrow">Ya tengo una cuenta</p>
+              <h3 id="login-title">Iniciar sesión</h3>
             </div>
-            <div class="field">
-              <label for="sku">SKU <span aria-hidden="true">*</span></label>
-              <input id="sku" name="sku" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="sku-help sku-error" required>
-              <p id="sku-help" class="field-help">Se guardará en mayúsculas y debe ser único.</p>
-              <p id="sku-error" class="field-error" role="alert"></p>
-            </div>
-            <div class="field-row">
+            <form id="login-form" novalidate>
               <div class="field">
-                <label for="cantidad">Cantidad <span aria-hidden="true">*</span></label>
-                <input id="cantidad" name="cantidad" type="number" min="0" step="1" inputmode="numeric" aria-describedby="cantidad-error" required>
-                <p id="cantidad-error" class="field-error" role="alert"></p>
+                <label for="login-email">Correo electrónico</label>
+                <input id="login-email" name="email" type="email" autocomplete="email" maxlength="254" required>
               </div>
               <div class="field">
-                <label for="minimo">Mínimo <span aria-hidden="true">*</span></label>
-                <input id="minimo" name="minimo" type="number" min="0" step="1" inputmode="numeric" aria-describedby="minimo-error" required>
-                <p id="minimo-error" class="field-error" role="alert"></p>
+                <label for="login-password">Contraseña</label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required>
               </div>
+              <button id="login-button" class="button button-primary" type="submit">Entrar al inventario</button>
+            </form>
+          </section>
+
+          <section class="panel" aria-labelledby="register-title">
+            <div class="panel-heading">
+              <p class="eyebrow">Primera vez aquí</p>
+              <h3 id="register-title">Crear cuenta</h3>
             </div>
-            <button class="button button-primary" type="submit">Agregar producto</button>
-          </form>
+            <form id="register-form" novalidate>
+              <div class="field">
+                <label for="register-email">Correo electrónico</label>
+                <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+              </div>
+              <div class="field">
+                <label for="register-password">Contraseña</label>
+                <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-help" required>
+                <p id="password-help" class="field-help">Usa al menos 8 caracteres.</p>
+              </div>
+              <button id="register-button" class="button button-primary" type="submit">Crear cuenta</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <div id="app-view" hidden>
+        <section class="intro" aria-labelledby="intro-title">
+          <div>
+            <h2 id="intro-title">Controla tus existencias</h2>
+            <p>Registra productos, actualiza cantidades y detecta los que están por debajo del mínimo.</p>
+          </div>
+          <p class="scope-note">Cada cuenta ve solo sus productos. Las reglas se aplican también en PostgreSQL.</p>
         </section>
 
-        <section class="panel inventory-panel" aria-labelledby="list-title">
-          <div class="list-heading">
-            <div>
-              <p class="eyebrow">Inventario</p>
-              <h2 id="list-title">Productos guardados</h2>
-            </div>
-            <span id="list-count" class="count-badge">0</span>
-          </div>
-          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
-          <div id="empty-state" class="empty-state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"></path>
-              <path d="m4 7.5 8 4.5 8-4.5M12 12v9"></path>
-            </svg>
-            <h3 id="empty-title">Tu inventario está vacío</h3>
-            <p id="empty-text">Agrega tu primer producto con el formulario.</p>
-          </div>
-          <div id="product-list" class="product-list"></div>
+        <section class="summary" aria-label="Resumen del inventario">
+          <article class="summary-card">
+            <p class="summary-label">Productos</p>
+            <p class="summary-value" id="total-products">0</p>
+          </article>
+          <article class="summary-card summary-card-alert">
+            <p class="summary-label">Stock bajo</p>
+            <p class="summary-value" id="low-stock-count">0</p>
+          </article>
+          <article class="summary-card">
+            <p class="summary-label">Unidades totales</p>
+            <p class="summary-value" id="total-units">0</p>
+          </article>
         </section>
+
+        <div class="workspace">
+          <section class="panel" aria-labelledby="form-title">
+            <div class="panel-heading">
+              <p class="eyebrow">Nuevo registro</p>
+              <h2 id="form-title">Agregar producto</h2>
+            </div>
+            <form id="product-form" novalidate>
+              <p id="form-error" class="form-error" role="alert" hidden></p>
+              <div class="field">
+                <label for="nombre">Nombre <span aria-hidden="true">*</span></label>
+                <input id="nombre" name="nombre" type="text" maxlength="120" autocomplete="off" aria-describedby="nombre-error" required>
+                <p id="nombre-error" class="field-error" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="sku">SKU <span aria-hidden="true">*</span></label>
+                <input id="sku" name="sku" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="sku-help sku-error" required>
+                <p id="sku-help" class="field-help">Se guardará en mayúsculas y debe ser único en tu cuenta.</p>
+                <p id="sku-error" class="field-error" role="alert"></p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="cantidad">Cantidad <span aria-hidden="true">*</span></label>
+                  <input id="cantidad" name="cantidad" type="number" min="0" max="2147483647" step="1" inputmode="numeric" aria-describedby="cantidad-error" required>
+                  <p id="cantidad-error" class="field-error" role="alert"></p>
+                </div>
+                <div class="field">
+                  <label for="minimo">Mínimo <span aria-hidden="true">*</span></label>
+                  <input id="minimo" name="minimo" type="number" min="0" max="2147483647" step="1" inputmode="numeric" aria-describedby="minimo-error" required>
+                  <p id="minimo-error" class="field-error" role="alert"></p>
+                </div>
+              </div>
+              <button id="add-button" class="button button-primary" type="submit">Agregar producto</button>
+            </form>
+          </section>
+
+          <section id="inventory-panel" class="panel inventory-panel" aria-labelledby="list-title">
+            <div class="list-heading">
+              <div>
+                <p class="eyebrow">Inventario</p>
+                <h2 id="list-title">Productos guardados</h2>
+              </div>
+              <span id="list-count" class="count-badge">0</span>
+            </div>
+            <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+            <div id="empty-state" class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"></path>
+                <path d="m4 7.5 8 4.5 8-4.5M12 12v9"></path>
+              </svg>
+              <h3 id="empty-title">Cargando inventario…</h3>
+              <p id="empty-text">Consultando tus productos en Supabase.</p>
+            </div>
+            <div id="product-list" class="product-list"></div>
+          </section>
+        </div>
       </div>
     </main>
 
     <footer class="app-footer">
       <div class="shell">
-        <p>Mini Inventario · almacenamiento local temporal</p>
+        <p>Mini Inventario · datos protegidos con Supabase Auth y Row Level Security</p>
       </div>
     </footer>
 
-    <noscript>Esta aplicación necesita JavaScript para registrar y mostrar productos.</noscript>
+    <noscript>Esta aplicación necesita JavaScript para iniciar sesión y mostrar productos.</noscript>
     <script type="module" src="/app.js"></script>
   </body>
 </html>
