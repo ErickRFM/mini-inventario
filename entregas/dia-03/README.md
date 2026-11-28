@@ -64,6 +64,10 @@ Esta sesión no expone un contador exacto equivalente a `/context` o `/status`. 
 | Ruta desconocida | HTTP 404 |
 | `.env`, `node_modules/` y `.venv/` | Excluidos por `.gitignore` |
 | Archivos de secretos rastreados | Ninguno |
+| Prueba manual en navegador | 3 productos, 1 stock bajo, persistencia, validación, cancelación y guardado correctos |
+| Restauración de `localStorage` | Clave de prueba eliminada; inventario restaurado a 0 productos |
+| Consola del navegador | 0 errores y 0 advertencias |
+| Captura real | PNG de 810 × 1306, revisado visualmente |
 | Rama publicada | `origin/dia-03-web` |
 | Pull request | #8 abierto, sin merge |
 
@@ -71,4 +75,18 @@ La suite cubre normalización, SKU duplicado sin distinguir mayúsculas, campos 
 
 ## Evidencia visual
 
-La captura final está pendiente de tomarse con el panel Browser de esta conversación visible. El navegador integrado carga la aplicación y no reporta errores de consola, pero la activación devuelve `The selected Browser tab did not become visible` mientras el panel está cerrado; por eso no se presenta una captura ni se afirma una verificación visual completa.
+![Inventario del Día 3 con tres productos y Cemento en stock bajo](captura-inventario.png)
+
+Captura real del navegador integrado, de 810 × 1306 píxeles. Muestra tres productos, 83 unidades totales y un producto por debajo del mínimo. SHA-256: `17D282E3C93460E2670EEFDC8DFDCEE545D2A56BF9701773E3A72D883D898887`.
+
+## Prueba manual ejecutada
+
+1. Se respaldó `localStorage`; la clave `mini-inventario.productos.v1` no existía antes de la prueba.
+2. Se agregaron Tornillos (`D3-TORN-001`, 55/10), Cemento (`D3-CEM-002`, 8/10) y Pintura (`D3-PIN-003`, 20/5).
+3. Se comprobó que solo Cemento aparece como **Stock bajo**.
+4. Se recargó la página y los tres productos persistieron con sus cantidades.
+5. Se envió el formulario vacío; apareció «El nombre es obligatorio.» y el campo recibió el foco y `aria-invalid`.
+6. Se cambió la cantidad de Tornillos a 99 y se pulsó **Cancelar**; el valor volvió a 50 sin guardar.
+7. Se cambió la cantidad de Tornillos a 55 y se pulsó **Guardar**; el total pasó a 83 y el foco volvió al editor.
+8. Se eliminó la clave de prueba para restaurar el estado original y se recargó; el inventario quedó vacío.
+9. La consola del navegador no reportó errores ni advertencias después de la restauración.
