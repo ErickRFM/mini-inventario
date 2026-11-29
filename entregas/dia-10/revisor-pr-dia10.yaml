@@ -1,0 +1,86 @@
+# Salida textual del subagente `revisor-pr` (Qoder Desktop), despacho enrutado por nombre.
+# Diff revisado: git diff dia-09-docker...dia-10-incidente  (12 archivos, PR #16)
+# Rama con el arbol cargado durante el despacho: dia-07-skill (.qoder/agents/revisor-pr.md con maxTurns: 30)
+# Fecha: 2026-11-29. Solo lectura: git status --porcelain con sha256 identico antes y despues.
+# Se transcribe tal cual lo devolvio el agente, sin ediciones de estilo.
+
+- archivo: supabase/migrations/20261129064500_sku_sin_espacios.sql
+  linea: 43
+  gravedad: alto
+  hallazgo: "El check nuevo solo recorta espacios ASCII; el incidente sigue abierto para tab/NBSP."
+  por_que: "check (sku = btrim(sku)) sin conjunto de caracteres -> 'ABC\\t' y 'ABC\\u00a0' pasan, y public/productos.js:13 normaliza con value.trim() (que si recorta tab y NBSP), asi que la API aun puede crear dos filas que el usuario lee como el mismo SKU. El indice unique sigue siendo (user_id, lower(sku)) (20261127051450:11-12)."
+
+- archivo: tests/sku-duplicado.spec.js
+  linea: 52
+  gravedad: alto
+  hallazgo: "Sin cobertura del caso no-espacio ni de los pasos 1 y 2 de la migracion."
+  por_que: "Solo se aserta '23514' para variantes con espacios (lineas 52-56, 69-70). Ningun prueba inserta 'ABC\\t' o NBSP, y ninguna cubre el guard `raise exception` ni el `update ... set sku = btrim(sku)` sobre filas existentes: CI (evidencia-prueba-verde.txt:26-28) aplica las migraciones sobre un stack vacio, asi que esos dos pasos nunca corren de forma automatizada; la unica evidencia es psql manual (evidencia-migracion.txt)."
+
+- archivo: entregas/dia-10/README.md
+  linea: 258
+  gravedad: alto
+  hallazgo: "El PR documenta una fuga de JWT de sesion vivo a un artefacto del repo publico y la deja abierta."
+  por_que: "Cita literal: 'el volcado de contexto del reporter incluyó la clave anon y un token de sesión real del usuario de prueba'. El canal sigue activo: playwright.config.js:30 `trace: 'retain-on-failure'` y ci.yml:46-54 suben `test-results/` con retention-days 7. No hay hallazgo de secreto en las lineas anadidas (grep de eyJ/sb_secret/service_role sobre el diff = 0); el riesgo es el artefacto, no el commit."
+
+- archivo: entregas/dia-10/README.md
+  linea: 271
+  gravedad: medio
+  hallazgo: "Afirmacion mas fuerte de lo que la migracion sostiene: 'hoy la unicidad es correcta'."
+  por_que: "Unicidad depende al 100% del CHECK nuevo (linea 43 del .sql), que como se nota arriba no cubre tab/NBSP, y del indice sin btrim que el propio texto admite que no se toco. Con el check eliminado o con un caracter no-espacio, la invariante desaparece sin ruido."
+
+- archivo: entregas/dia-10/README.md
+  linea: 130
+  gravedad: medio
+  hallazgo: "Transcripcion del navegador pre-migracion sin evidencia cometada que la respalde."
+  por_que: "Bloque 'tarjetas que el usuario ve con SKU D10-ESP: 3 / resumen Productos: 6 | Stock bajo: 4 | Unidades: 17' no aparece en ninguno de los cinco .txt de evidencia (solo existe el post-migracion, evidencia-post-migracion.txt:27-28) y el script que lo genero no esta en el diff; la unica fuente seria captura-incidente-sku-duplicado.png, que no puedo inspeccionar sin extraer el binario (fuera de mi alcance, no verificado)."
+
+- archivo: tests/sku-duplicado.spec.js
+  linea: 101
+  gravedad: medio
+  hallazgo: "Contador absoluto en el DOM: `toHaveText(String(base + 1))`."
+  por_que: "Lineas 90 y 101: `Number(await page.locator('#total-products').textContent())` + 1. Cualquier fila residuo de un corrida previa del mismo usuario de prueba (ambos proyectos comparten cuenta) rompe el numero por razones cosmeticas, y `Number(null)` da NaN sin mensaje util. La persistencia real si esta verificada por API (leerFila, linea 103), asi que el contador es redundante ademas de fragil."
+
+- archivo: entregas/dia-10/probar-sku-duplicado.py
+  linea: 108
+  gravedad: medio
+  hallazgo: "El script borra filas de lo que apunte `.env` sin ninguna guarda de entorno."
+  por_que: "`limpiar()` (lineas 96-99) emite tres DELETE antes de imprimir nada y se invoca unconditionalmente en la linea 108; `BASE = ENV.get(\"SUPABASE_URL\", ...)` (linea 33) puede ser un proyecto real. La regla 'pedir aprobacion antes de modificar datos' se cumple a mano pero no la sostiene el artefacto que se comite."
+
+- archivo: tests/sku-duplicado.spec.js
+  linea: 44
+  gravedad: medio
+  hallazgo: "Dos pruebas puras de API corren duplicadas en escritorio y movil."
+  por_que: "Lineas 44 y 65 no usan `page`; con los dos proyectos de playwright.config.js:33-42 cada caso de base se ejecuta dos veces contra el mismo usuario, y la evidencia roja ('4 failed', evidencia-prueba-roja.txt:10) son en realidad 2 fallos duplicados. Influye en la lectura del rojo y duplica sondas en la tabla."
+
+- archivo: tests/sku-duplicado.spec.js
+  linea: 112
+  gravedad: bajo
+  hallazgo: "Limpieza global acoplada a un prefijo literal y sin comprobar el resultado."
+  por_que: "`sku=like.D15*` (linea 112) deja de limpiar si cambia el prefijo de `skuUnico`, y los DELETE (lineas 118-121) ignoran `respuesta.ok()`, a diferencia de `borrarSkus` (tests/ayuda.js:99-101) que si lanza. Ademas `token()` (lineas 11-22) duplica `tokenDePrueba` de ayuda.js con cache que nunca refresca en 401/expiracion."
+
+- archivo: entregas/dia-10/probar-sku-duplicado.py
+  linea: 28
+  gravedad: bajo
+  hallazgo: "Falla sin mensaje util y deja texto explicativo obsoleto en la evidencia."
+  por_que: "Lee `.env` en tiempo de import (linea 28) y indexa ENV['SUPABASE_KEY'] (34-36) sin equivalente de `exigirEntorno`, y `TOKEN = token()` (93) autentica solo con importar el archivo. Linea 130: 'productos_sku_check (exige sku = upper(sku))' describe el check viejo y quedo copiada literal en evidencia-post-migracion.txt:19 justo despues de la migracion que le anadio btrim."
+
+- archivo: supabase/migrations/20261129064500_sku_sin_espacios.sql
+  linea: 32
+  gravedad: bajo
+  hallazgo: "UPDATE de tabla completa + ADD CONSTRAINT sin lock_timeout."
+  por_que: "Lineas 32-43: `update public.productos` y `alter table ... add constraint` toman ACCESS EXCLUSIVE sobre toda la tabla dentro de una transaccion. Inofensivo en el stack local, bloqueante en cualquier base con trafico; no hay `set local lock_timeout`."
+
+- archivo: entregas/dia-10/evidencia-migracion.txt
+  linea: 8
+  gravedad: bajo
+  hallazgo: "El comando citado no es el que se ejecuto."
+  por_que: "Linea 8: `$ psql -v ON_ERROR_STOP=1 -f 20261129064500_sku_sin_espacios.sql`, pero la linea 10 muestra `psql:/tmp/mig.sql:27`, es decir se ejecuto una copia renombrada en /tmp; el enunciado 'salida cruda' del README (linea 79) no es tal en este archivo."
+
+sin_hallazgos:
+  - "Secretos literales en lineas anadidas: grep del diff sobre eyJ…, sb_secret_, service_role, DSN con credenciales y tokens gh* = 0 coincidencias; el .py y el .spec leen las credenciales de process.env/.env y no las imprimen. Pendiente de verificar: el contenido renderizado de las dos captura-*.png (no extraibles en modo lectura)."
+  - "Aserciones de texto exacto de #feedback: ninguna en tests/sku-duplicado.spec.js (grep 'feedback' = 0). Se respeto la skill del Dia 6."
+  - "Selectores posicionales: sin `nth(` ni ':nth-child' en el spec nuevo."
+  - "Regresiones de RLS: el diff no anade politicas ni funciones; las cuatro de 20261127051450:22-41 mantienen el predicado de dueno (select auth.uid()) = user_id, el UPDATE tiene WITH CHECK y no hay SECURITY DEFINER ni vistas nuevas. El indice unico si esta acotado por user_id, no hay bloqueo cross-tenant."
+  - "Consultas desde el frontend con llave service_role: ninguna anadida (el spec y el .py usan SUPABASE_KEY anon + Bearer del usuario de prueba)."
+
+veredicto: "12 archivos revisados, 12 hallazgos, veredicto: con bloqueos (migracion no cierra el caso tab/NBSP y deja los pasos 1-2 sin prueba automatizada; canal de JWT a artefacto publico documentado y sin cerrar)."

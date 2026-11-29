@@ -1,0 +1,11 @@
+PASO 04 DEL DIA 10: la prueba debe fallar ANTES de corregir (issue #15)
+
+$ npx playwright test tests/sku-duplicado.spec.js
+exit code real: 1
+
+    Error: la base acepto 'D15ESP-9EHS5K ' (HTTP 201) en lugar de rechazarlo
+    Error: el duplicado se acepto: {"estado":201}
+    Error: la base acepto 'D15ESP-TBYWTE ' (HTTP 201) en lugar de rechazarlo
+    Error: el duplicado se acepto: {"estado":201}
+  4 failed
+  2 passed (15.0s)

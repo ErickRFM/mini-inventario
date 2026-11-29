@@ -1,0 +1,55 @@
+FALLA DE INFRAESTRUCTURA EN CI (no es una prueba)
+
+Run 46235490852, attempt 1, head 8a364a3 -> conclusion=failure
+Paso: "Preparar el entorno de pruebas" (node scripts/preparar-stack-ci.mjs)
+Ninguna prueba de Playwright llego a ejecutarse en ese intento.
+
+Error literal del log (descontando prefijos de paso y marca de tiempo):
+
+  [preparar-stack-ci] `supabase start --exclude studio,edge-runtime,postgres-meta,logflare,vector,imgproxy,realtime,storage-api,mailpit` termino con codigo 1:
+  failed to start docker container "supabase_db_taller": Error response from daemon: failed to set
+  up container networking: driver failed programming external connectivity on endpoint
+  supabase_db_taller (37ef1cf4f93d...): failed to bind host port 0.0.0.0:54322/tcp: address already
+  in use
+  failed to start containers: 8e29566a1769914720b224b209195cb9ad6ff6f461e6afc3657256aba50c3958
+  Try rerunning the command with --debug to troubleshoot the error.
+  ##[error]Process completed with exit code 1.
+
+Por que NO es un fallo de logica ni de la prueba:
+
+  $ grep -nE '"project_id"|"port"' supabase/config.jsonc | head
+  7:  "project_id": "taller",
+  12:    "port": 54321,
+  41:    "port": 54322,
+  55:      "port": 54329,
+  113:    "port": 54323,
+  125:    "port": 54324,
+  278:      //   "port": 587,
+  416:        // "project_id": "my-firebase-project",
+  470:    "port": 54327,
+
+  (el shadow_port de la base es 54320, linea 43; no lo atrapa ese patron por llevar prefijo)
+
+  El config del repo fija el id de proyecto y los puertos, asi que cada job de CI de este repo intenta
+  publicar 54322 con el mismo nombre de contenedor. El dia de la corrida habia tres jobs de CI mios en
+  ventana de cinco minutos (46235129463, 46235254860, 46235490852). El codigo entre 2c9f02e y 8a364a3 es
+  exclusivamente markdown (README y .txt de evidencia), asi que no hay nada nuevo que pudiera abrir un
+  socket.
+
+Reintento sin tocar nada:
+
+  $ gh run rerun 46235490852 --failed
+  attempt 2: completed success
+  28 passed (14.7s)   <- incluye los seis casos de tests/sku-duplicado.spec.js
+
+  ok  12 [escritorio] tests/sku-duplicado.spec.js:44:1  la base rechaza un SKU duplicado que solo difiere en espacios (152ms)
+  ok  13 [escritorio] tests/sku-duplicado.spec.js:65:1  el rechazo no modifica la fila que ya existia (28ms)
+  ok  14 [escritorio] tests/sku-duplicado.spec.js:86:1  el formulario web sigue recortando el SKU antes de guardarlo (460ms)
+  ok  26 [movil]      tests/sku-duplicado.spec.js:44:1  la base rechaza un SKU duplicado que solo difiere en espacios (133ms)
+  ok  27 [movil]      tests/sku-duplicado.spec.js:65:1  el rechazo no modifica la fila que ya existia (25ms)
+  ok  28 [movil]      tests/sku-duplicado.spec.js:86:1  el formulario web sigue recortando el SKU antes de guardarlo (495ms)
+
+Lo que aprendi del rojo: retries: 1 de Playwright solo absorbe fallos DENTRO de las pruebas. Un paso del
+workflow que revienta antes no tiene reintentos, y ese rojo es tan real como el de una prueba. La
+correccion de fondo seria serializar los jobs (concurrency group) o dejar de fijar los puertos, y no la
+aplique aqui para no mezclar infraestructura con el incidente del SKU.
