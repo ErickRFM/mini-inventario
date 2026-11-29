@@ -51,6 +51,11 @@ directa de "no hagas merge" y no un accidente, pero la cifra que escribí estaba
 que el Día 6 sí había llegado a `main`. El mismo error estaba en `entregas/dia-09/README.md` y se
 corrige en su propia rama (`dia-09-docker`, PR #14).
 
+> La salida cruda de cada paso está en este mismo directorio: `evidencia-reproduccion.txt`,
+> `evidencia-prueba-roja.txt`, `evidencia-migracion.txt`, `evidencia-post-migracion.txt`,
+> `evidencia-prueba-verde.txt`, `evidencia-ci-infra-falla.txt`, las dos `captura-*.png` y el script
+> reproducible `probar-sku-duplicado.py`. El texto de abajo cita esas salidas, no las resume de memoria.
+
 ## 1. Qué pidió la guía
 
 > **DÍA 10 — Resolver un incidente de principio a fin.** Recorrer el ciclo completo: reproducción,
@@ -237,10 +242,16 @@ modificar esos archivos para que una prueba pase. Queda como recomendación expl
 * El `ECONNRESET` es intermitente del proxy local, no de la prueba: el segundo corrido dio 6/6. CI ya
   tiene `retries: 1`, que es lo que absorbe ese reinicio.
 
-**b) La base nunca debió depender de que el cliente recorte.** El check de `nombre` sí exige
-`nombre = btrim(nombre)`; el de `sku` no. Fue una asimetría de la migración original del Día 4, no una
-regresión posterior. Vale la pena nombrarlo: cuando la normalización vive solo en el front, cada
-cliente nuevo (móvil, importación, MCP de escritura) re-crea el bug.
+**b) El índice único sigue sin `btrim()`, y eso es deuda que la migración no cierra.** Lo que sí quedó
+arreglado es el CHECK (`sku = btrim(sku)`), así que hoy la unicidad es correcta. Pero el índice
+construido en el Día 4 sigue siendo `(user_id, lower(sku))` sin recortar, y `lower()` tampoco recorta:
+si alguien elimina el CHECK en el futuro, el índice ya no sostiene la invariante por sí solo. Un índice
+funcional sobre `(user_id, lower(btrim(sku)))` sería la defensa en profundidad; no lo cambié aquí para
+no mezclar dos migraciones en el mismo PR del incidente.
+
+Lo que sí vale la pena nombrar como lección: `nombre` exigía `nombre = btrim(nombre)` y `sku` no. Fue
+una asimetría de la migración original del Día 4, no una regresión posterior. Cuando la normalización
+vive solo en el front, cada cliente nuevo (móvil, importación, MCP de escritura) re-crea el bug.
 
 **c) El stack de CI usa puertos fijos y por eso dos pushes míos en colisión pueden romperlo.** El
 intento 1 del run `46235490852` (head `8a364a3`) murió así, sin que ninguna prueba llegara a correr:
@@ -293,3 +304,10 @@ pruebas que pasaban porque el patrón de búsqueda estaba vacío (`grep -c ""`),
 en vez de por SKU, un "cualquier excepción cuenta como bloqueo", y un conteo sobre filas que el script
 mismo había borrado. De ahí la regla que me quedó del curso: **antes de fiarme de un verde, lo rompo**.
 La migración de hoy abortó en la primera corrida precisamente porque sembré la colisión a propósito.
+
+Y lo mismo aplica a lo que **escribo**, no solo a lo que pruebo. En estos dos últimos días publiqué dos
+afirmaciones que resultaron falsas sin que nadie me las discutiera: que CI quedaría rojo hasta aplicar
+la migración a mano (§0.1) y que `main` estaba en `ebfb735` (§0.2). La primera la desmontó el propio log
+del run; la segunda la desmontó un `gh api` de tres segundos que nunca había corrido. Las dos salieron
+de copiar un valor de una bitácora anterior en vez de medirlo otra vez, y ambas estaban en documentos ya
+publicados. Un SHA que recuerdo es tan sospechoso como un verde que no rompí.
