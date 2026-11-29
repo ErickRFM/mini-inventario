@@ -7,12 +7,16 @@
 | 02 Publicar en Render (Web Service, secretos, URL pública) | **No hecho** | Requiere la cuenta de Render de Erick. No creé servicios ni toqué consolas en la nube. |
 | 03 Conectar el MCP de Render | **No hecho** | No hay conector de Render en el catálogo oficial de Qoder (búsqueda `kinds=["mcp"]`, `totalSize=0`, `failures=[]`). El endpoint `https://mcp.render.com/mcp` responde **401**: existe y pide credencial, que solo él puede dar. Ver `estado-render.txt`. |
 | 05 "esperar el despliegue correcto y comprobar la URL" | **No hecho** | Depende del 02. |
-| Prerrequisito de la guía: "main con pruebas verdes" | **No cumplido** | `main` sigue en `ebfb735` (Día 6 documentado). La pila #10→#14 está abierta y sin fusionar porque la instrucción permanente es no hacer merge. |
+| Prerrequisito de la guía: "main con pruebas verdes" | **No cumplido** | `main` tiene un solo commit, `c9818db` ("Preparar Mini Inventario"): ningún día está fusionado. La pila #1, #7→#9 y #10→#14 está abierta porque la instrucción permanente es no hacer merge. |
 
 Los pasos 01 y 04 están ejecutados con salida real, y el 05 tiene su equivalente local (reparar el
 `Dockerfile` y volver a verificar). La "URL pública" se sustituye por una URL publicada por Docker en
 `127.0.0.1:3099`, que sí es una dirección de red real servida por la imagen, no por el `npm start` del
 host.
+
+> Corrección posterior: esta tabla afirmaba que `main` seguía en `ebfb735`. Ese SHA es el HEAD de
+> `dia-06-ci`, no el de `main`; lo copié de la bitácora del Día 7 sin comprobarlo contra el remoto.
+> La fila de arriba ya lleva el valor medido con `gh api repos/ErickRFM/mini-inventario/branches/main`.
 
 ## 1. Qué pidió la guía
 
