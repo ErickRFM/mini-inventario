@@ -395,7 +395,7 @@ form.addEventListener("submit", async (event) => {
       form.reset();
       await renderizar();
       if (!sesionSigueActiva(generacion)) return;
-      mostrarFeedback(`${product.nombre} se agregó al inventario.`);
+      mostrarFeedback(`${product.nombre} quedó registrado en la tabla.`);
       form.elements.nombre.focus();
     } catch (error) {
       if (!sesionSigueActiva(generacion)) return;
