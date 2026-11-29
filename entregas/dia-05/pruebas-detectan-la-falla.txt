@@ -1,0 +1,103 @@
+
+Running 16 tests using 1 worker
+
+  ok  1 [escritorio] › tests\inventario.spec.js:22:3 › acceso › la primera visita no afirma que la sesión terminó (391ms)
+  ok  2 [escritorio] › tests\inventario.spec.js:28:3 › acceso › iniciar sesión muestra el inventario privado (603ms)
+  ok  3 [escritorio] › tests\inventario.spec.js:36:3 › acceso › rechaza una contraseña incorrecta (494ms)
+  ok  4 [escritorio] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase (1.2s)
+  ok  5 [escritorio] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo (1.3s)
+  x   6 [escritorio] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo (11.5s)
+  ok  7 [escritorio] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo (1.6s)
+  ok  8 [escritorio] › tests\inventario.spec.js:117:3 › inventario › rechaza el formulario con campos vacíos (929ms)
+  ok  9 [movil] › tests\inventario.spec.js:22:3 › acceso › la primera visita no afirma que la sesión terminó (749ms)
+  ok 10 [movil] › tests\inventario.spec.js:28:3 › acceso › iniciar sesión muestra el inventario privado (960ms)
+  ok 11 [movil] › tests\inventario.spec.js:36:3 › acceso › rechaza una contraseña incorrecta (861ms)
+  ok 12 [movil] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase (1.7s)
+  ok 13 [movil] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo (1.5s)
+  x  14 [movil] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo (11.7s)
+  ok 15 [movil] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo (3.2s)
+  ok 16 [movil] › tests\inventario.spec.js:117:3 › inventario › rechaza el formulario con campos vacíos (1.0s)
+
+
+  1) [escritorio] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.product-card').filter({ has: getByText('IGUAL-815N20', { exact: true }) }).locator('.status-badge')
+    Expected: "Stock correcto"
+    Received: "Stock bajo"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.product-card').filter({ has: getByText('IGUAL-815N20', { exact: true }) }).locator('.status-badge') with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('IGUAL-815N20', { exact: true }) }).locator('.status-badge')
+        24 × locator resolved to <span class="status-badge status-badge-low">Stock bajo</span>
+           - unexpected value "Stock bajo"
+
+
+      93 |
+      94 |     const tarjeta = tarjetaDe(page, sku);
+    > 95 |     await expect(tarjeta.locator('.status-badge')).toHaveText('Stock correcto');
+         |                                                    ^
+      96 |     await expect(tarjeta).not.toHaveClass(/product-card-low/);
+      97 |     await expect(page.locator('#low-stock-count')).toHaveText(String(antes));
+      98 |   });
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\inventario.spec.js:95:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-escritorio\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-escritorio\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [movil] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.product-card').filter({ has: getByText('IGUAL-KI0PQR', { exact: true }) }).locator('.status-badge')
+    Expected: "Stock correcto"
+    Received: "Stock bajo"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.product-card').filter({ has: getByText('IGUAL-KI0PQR', { exact: true }) }).locator('.status-badge') with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('IGUAL-KI0PQR', { exact: true }) }).locator('.status-badge')
+        24 × locator resolved to <span class="status-badge status-badge-low">Stock bajo</span>
+           - unexpected value "Stock bajo"
+
+
+      93 |
+      94 |     const tarjeta = tarjetaDe(page, sku);
+    > 95 |     await expect(tarjeta.locator('.status-badge')).toHaveText('Stock correcto');
+         |                                                    ^
+      96 |     await expect(tarjeta).not.toHaveClass(/product-card-low/);
+      97 |     await expect(page.locator('#low-stock-count')).toHaveText(String(antes));
+      98 |   });
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\inventario.spec.js:95:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-movil\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-movil\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-movil\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-movil\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [escritorio] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo 
+    [movil] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo 
+  14 passed (48.2s)

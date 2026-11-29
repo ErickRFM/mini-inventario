@@ -97,8 +97,8 @@ export async function cerrarSesion() {
 
 export function observarSesion(callback) {
   if (!clienteSupabase) return () => {};
-  const { data } = clienteSupabase.auth.onAuthStateChange((_event, session) => {
-    callback(session);
+  const { data } = clienteSupabase.auth.onAuthStateChange((event, session) => {
+    callback(session, event);
   });
   return () => data.subscription.unsubscribe();
 }
