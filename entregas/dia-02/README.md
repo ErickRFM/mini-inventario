@@ -3,6 +3,8 @@
 - Fecha: 2026-11-27
 - Repositorio: https://github.com/ErickRFM/mini-inventario
 - Rama: `dia-02-planeacion`
+- Pull request: [#7](https://github.com/ErickRFM/mini-inventario/pull/7) → `main`, abierto y **sin
+  checks** (el workflow de CI se creó el Día 6 y no está en este head).
 - Issues: #2 a #6
 
 ## Evidencia
