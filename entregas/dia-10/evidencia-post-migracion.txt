@@ -1,0 +1,34 @@
+EL MISMO SCRIPT DE REPRODUCCION, DESPUES DE LA MIGRACION (2026-11-29)
+
+filas de sonda restantes tras limpiar: 0
+estado inicial: filas con el SKU base = 0 
+
+inserciones por API autenticada (el mismo camino que usaria una importacion):
+  sku limpio         sku='D10-ESP'      -> HTTP 201 ACEPTADA  
+  sku con espacio    sku='D10-ESP '     -> HTTP 400 rechazada  23514 new row for relation "productos" violates check constraint "
+  sku doble espacio  sku='D10-ESP  '    -> HTTP 400 rechazada  23514 new row for relation "productos" violates check constraint "
+  sku minusculas     sku='d10-otro'     -> HTTP 400 rechazada  23514 new row for relation "productos" violates check constraint "
+  cantidad negativa  sku='D10-NEG'      -> HTTP 400 rechazada  23514 new row for relation "productos" violates check constraint "
+  minimo negativo    sku='D10-NEGM'     -> HTTP 400 rechazada  23514 new row for relation "productos" violates check constraint "
+
+filas guardadas que el usuario lee como 'D10-ESP': 1
+  sku almacenado = 'D10-ESP'  (longitud 7)   nombre = Sonda sku limpio
+
+lo que la base SI bloquea, para que el hallazgo no se lea como 'no hay validacion':
+  cantidad -5 y minimo -3 -> 23514 por productos_cantidad_check / productos_minimo_check
+  sku en minusculas       -> 23514 por productos_sku_check (exige sku = upper(sku))
+filas de sonda restantes tras limpiar: 0
+
+== fila de colision dejada por la prueba de la guarda, se retira ==
+DELETE 1
+0
+
+== verificacion en el navegador, contra la imagen Docker (127.0.0.1:3099) ==
+tarjetas: 3 | nombres: Nivel de burbuja | Escuadro de carpintero | Cinta métrica
+resumen  Productos: 3 | Stock bajo: 1 | Unidades: 14
+sondas del incidente visibles? false
+la web sigue creando y recortando el SKU: true
+
+la fila D10-POST que creo esta verificacion se retiro despues:
+  delete from public.productos where sku = 'D10-POST';  -> DELETE 1
+  filas de sonda restantes (D10% o D15%): 0

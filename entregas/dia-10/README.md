@@ -1,0 +1,207 @@
+# Día 10 — Incidente de principio a fin
+
+## 0. Qué quedó sin sostener (leer primero)
+
+| Punto de la guía | Estado | Por qué |
+|---|---|---|
+| 02 "Confirmar el problema **en producción**" | **Sustituido** | No hay producción: el Día 9 no se publicó en Render (paso 02 de ese día es de Erick). La reproducción se hizo contra el stack local de Supabase y la app servida por la imagen Docker en `127.0.0.1:3099`. |
+| 05 "Verificar producción" y la evidencia "URL verificada" | **No hecho** | Mismo motivo. No existe una URL pública que verificar. |
+| Migración en un proyecto real | **No hecho, a propósito** | Se aplicó solo en la base local de desarrollo. Aplicarla a un proyecto remoto requiere aprobación explícita de Erick y además el MCP de Supabase de proyecto, que sigue sin autenticarse (`Unauthorized`, ver Día 8). |
+| Prerrequisito "main con pruebas verdes" | **No cumplido** | `main` sigue en `ebfb735`. La pila de pull requests #10→#15 queda abierta y sin fusionar; no fusiono. |
+
+Lo que **sí** está ejecutado: hipótesis escrita, reproducción con captura y datos de apoyo, issue #15
+abierto con `gh`, prueba roja antes, corrección en base, prueba verde después, y la verificación de
+que la web no regresionó.
+
+## 1. Qué pidió la guía
+
+> **DÍA 10 — Resolver un incidente de principio a fin.** Recorrer el ciclo completo: reproducción,
+> issue, prueba que falla, corrección y verificación en producción.
+> 01 Leer el reporte (cantidad negativa o SKU duplicado) y escribir una hipótesis. 02 Reproducir.
+> 03 Abrir issue con `gh`. 04 Escribir la prueba que falla antes de corregir. 05 Corregir y publicar.
+>
+> Regla de seguridad: pedir aprobación antes de modificar datos o aplicar SQL.
+> **La protección debe existir en web y base.**
+
+## 2. 01 — El reporte y la hipótesis
+
+De los dos candidatos del enunciado, **la cantidad negativa no es un incidente**: está bloqueada en los
+dos lados. Se verificó primero para no ir a cazar algo que ya estaba bien:
+
+```
+cantidad negativa  sku='D10-NEG'   -> HTTP 400 rechazada  23514 ... check constraint
+minimo negativo    sku='D10-NEGM'  -> HTTP 400 rechazada  23514 ... check constraint
+```
+
+**El SKU duplicado sí lo es.** Hipótesis escrita antes de tocar nada, a partir de leer la migración:
+
+> El índice único es `(user_id, lower(sku))` y el check es `sku = upper(sku)`. Ninguna de las dos
+> expresiones elimina espacios. `lower('ABC ')` ≠ `lower('ABC')`, así que la base puede guardar dos
+> filas que el usuario lee como el mismo SKU. El formulario no puede crearlas porque
+> `normalizarSku()` recorta, pero la API no lo sabe.
+
+La hipótesis se comprobó ejecutando, no razonando: §3.
+
+## 3. 02 — Reproducción
+
+`entregas/dia-10/probar-sku-duplicado.py` (auto-limpiable, re-ejecutable) contra la API autenticada:
+
+```
+  sku limpio         sku='D10-ESP'      -> HTTP 201 ACEPTADA
+  sku con espacio    sku='D10-ESP '     -> HTTP 201 ACEPTADA
+  sku doble espacio  sku='D10-ESP  '    -> HTTP 201 ACEPTADA
+filas guardadas que el usuario lee como 'D10-ESP': 3
+  sku almacenado = 'D10-ESP'   (longitud 7)
+  sku almacenado = 'D10-ESP '  (longitud 8)
+  sku almacenado = 'D10-ESP  ' (longitud 9)
+```
+
+Y en el navegador (`captura-incidente-sku-duplicado.png`, sesión real dentro del contenedor del Día 9):
+
+```
+tarjetas que el usuario ve con SKU D10-ESP: 3
+  'Sonda sku doble espacio'  sku 'D10-ESP' (7)  cantidad 1
+  'Sonda sku con espacio'    sku 'D10-ESP' (7)  cantidad 1
+  'Sonda sku limpio'         sku 'D10-ESP' (7)  cantidad 1
+resumen  Productos: 6 | Stock bajo: 4 | Unidades: 17
+```
+
+El detalle que hace el bug confuso es que **las tres tarjetas pintan exactamente el mismo texto**:
+`listarProductos` pasa por `normalizarSku`, que recorta al leer. El usuario ve tres `D10-ESP`
+indistinguibles, sin forma de saber cuál es cuál, y el resumen las cuenta como tres productos.
+
+## 4. 03 — Issue
+
+<https://github.com/ErickRFM/mini-inventario/issues/15> — con pasos de reproducción (la salida real,
+no una descripción), la causa señalada en la migración, lo que **sí** funciona para que no se lea como
+"la base no valida", seis criterios de aceptación y la nota de que la migración toca datos.
+
+## 5. 04 y 05 — Prueba roja, corrección, prueba verde
+
+### 5.1 Roja
+
+`tests/sku-duplicado.spec.js`, tres casos: la base rechaza el duplicado con espacios, el rechazo no
+altera la fila original, y el formulario web sigue recortando (regresión de la guarda que ya existía).
+
+```
+$ npx playwright test tests/sku-duplicado.spec.js     # antes de la migracion
+exit code real: 1
+    Error: la base acepto 'D15ESP-9EHS5K ' (HTTP 201) en lugar de rechazarlo
+    Error: el duplicado se acepto: {"estado":201}
+    Error: la base acepto 'D15ESP-TBYWTE ' (HTTP 201) en lugar de rechazarlo
+    Error: el duplicado se acepto: {"estado":201}
+  4 failed
+  2 passed (15.0s)
+```
+
+Fallan los dos casos de base en ambos viewport; pasa el de web, que es justo la asimetría que
+denuncia el issue.
+
+### 5.2 La corrección es SQL, no JavaScript
+
+No toqué `public/productos.js`: la guarda de web ya existía y funciona. El hueco era la base, así que
+`supabase/migrations/20261129064500_sku_sin_espacios.sql` hace tres cosas en una transacción:
+
+1. un bloque `do $$ … $$` que **cuenta grupos de filas que colisionarían al recortar** y, si hay
+   alguno, `raise exception` y aborta;
+2. `update productos set sku = btrim(sku) where sku <> btrim(sku)`;
+3. reemplaza el check por `sku = btrim(sku) and sku = upper(sku) and char_length(sku) between 1 and 40`.
+
+El paso 1 es el que convierte esto en una migración que se puede aplicar sobre una base sucia sin
+decidir por el usuario qué SKU se pierde.
+
+### 5.3 Primero se rompió la guarda de la migración
+
+Antes de fiarme del paso 1, se sembró una colisión real y se ejecutó el archivo:
+
+```
+filas sembradas a proposito: D10-COL (7) y 'D10-COL ' (8)
+$ psql -v ON_ERROR_STOP=1 -f 20261129064500_sku_sin_espacios.sql
+BEGIN
+ERROR:  abortado: 1 grupos de filas comparten SKU al recortarlo; hay que decidir cuales se quedan
+exit=3
+el rollback no toco nada (constraint sigue siendo el viejo):
+CHECK (((sku = upper(sku)) AND ((char_length(sku) >= 1) AND (char_length(sku) <= 40))))
+y las filas siguen ahi para que decida una persona: D10-COL (7) / 'D10-COL ' (8)
+```
+
+Sin colisión, y dejando a propósito **una** fila sucia para que el paso 2 tuviera trabajo real:
+
+```
+BEGIN / DO / UPDATE 1 / ALTER TABLE / ALTER TABLE / COMMIT      exit=0
+constraint despues: CHECK (((sku = btrim(sku)) AND (sku = upper(sku)) AND (...)))
+filas sin recortar: 0
+la fila que estaba sucia quedo normalizada: D10-COL (7)
+```
+
+### 5.4 Verde
+
+```
+$ npx playwright test tests/sku-duplicado.spec.js
+exit code real: 0
+  6 passed (14.3s)
+```
+
+El mismo script de reproducción, después de la migración:
+
+```
+  sku limpio         -> HTTP 201 ACEPTADA
+  sku con espacio    -> HTTP 400 rechazada  23514
+  sku doble espacio  -> HTTP 400 rechazada  23514
+filas guardadas que el usuario lee como 'D10-ESP': 1
+```
+
+Y sin regresión visible (`captura-post-migracion.png`): 3 tarjetas reales, `Productos 3 · Stock bajo 1
+· Unidades 14`, y alta desde el formulario con `  d10-post  ` → se guarda recortada y en mayúsculas.
+
+## 6. Dos cosas que encontré por el camino y no arreglé
+
+**a) El log de Playwright imprime la cabecera `apikey` y el JWT del usuario.** La primera corrida verde
+falló por un `ECONNRESET` del proxy Kong local a mitad de un `POST`, y el volcado de contexto del
+reporter incluyó la clave anon y un token de sesión real del usuario de prueba. En el stack local eso
+son credenciales de demo, pero en un proyecto de Supabase de verdad el artefacto sería un JWT válido.
+No lo arreglé porque toca `playwright.config.js` y `.github/workflows`, y la regla del proyecto dice no
+modificar esos archivos para que una prueba pase. Queda como recomendación explícita:
+
+* `test-results/` se sube como artefacto en CI (líneas 46-53 del workflow) y con `trace:
+  retain-on-failure` ese zip guarda las cabeceras de cada petición. Bastaría con no subir
+  `test-results/`, o con `trace: 'retain-on-failure'` → `'off'` para las peticiones de API. Es la misma
+  clase de fuga que se cerró el Día 6 en el preparador de CI.
+* El `ECONNRESET` es intermitente del proxy local, no de la prueba: el segundo corrido dio 6/6. CI ya
+  tiene `retries: 1`, que es lo que absorbe ese reinicio.
+
+**b) La base nunca debió depender de que el cliente recorte.** El check de `nombre` sí exige
+`nombre = btrim(nombre)`; el de `sku` no. Fue una asimetría de la migración original del Día 4, no una
+regresión posterior. Vale la pena nombrarlo: cuando la normalización vive solo en el front, cada
+cliente nuevo (móvil, importación, MCP de escritura) re-crea el bug.
+
+## 7. Comandos aprobados y rechazados
+
+Aprobado y ejecutado (todo local):
+
+* `POST/DELETE` a la API autenticada del stack local para sembrar y retirar sondas (`D10-*`, `D15-*`).
+* `insert` de una pareja en colisión y su posterior `delete`, para romper la guarda de la migración.
+* Aplicar la migración con `psql -v ON_ERROR_STOP=1 -f` dentro de `supabase_db_taller`.
+* `npx playwright test tests/sku-duplicado.spec.js` (solo mi archivo, como manda la skill de pruebas).
+* Navegación headless contra `127.0.0.1:3099` para las dos capturas.
+
+Rechazado deliberadamente:
+
+* Aplicar esta migración a cualquier proyecto remoto. No hay MCP de Supabase autenticado ni aprobación.
+* Borrar o fusionar filas en colisión por decisión propia: la migración aborta y deja que un humano
+  elija, que es lo que pide la regla "pedir aprobación antes de modificar datos".
+* Cambiar `playwright.config.js` o el workflow de CI para tapar la fuga del punto 6a.
+* Modificar `public/productos.js`: la guarda de web ya estaba y no era el defecto.
+
+## 8. Reflexión final del curso
+
+El incidente no apareció donde la guía sugería buscarlo (cantidad negativa, que estaba bien protegida)
+sino en la costura entre dos capas: la web normalizaba y la base no. Eso es lo que el curso intenta
+enseñar con "la protección debe existir en web y base" — y es lo que separa una prueba E2E de una
+prueba de UI: la de UI habría pasado, porque el formulario nunca manda espacios sueltos.
+
+De los diez días, lo que más se repitió como fuente de fallos no fue el producto sino mi propio arnés:
+pruebas que pasaban porque el patrón de búsqueda estaba vacío (`grep -c ""`), comparaciones por nombre
+en vez de por SKU, un "cualquier excepción cuenta como bloqueo", y un conteo sobre filas que el script
+mismo había borrado. De ahí la regla que me quedó del curso: **antes de fiarme de un verde, lo rompo**.
+La migración de hoy abortó en la primera corrida precisamente porque sembré la colisión a propósito.

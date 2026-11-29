@@ -1,0 +1,39 @@
+PASO 05 DEL DIA 10: aplicar la migracion 20261129064500_sku_sin_espacios.sql sobre el stack local
+
+== A. la guarda aborta cuando recortar el SKU haria colisionar dos filas ==
+filas sembradas a proposito (mismo usuario, mismo SKU recortado):
+D10-COL|7
+D10-COL |8
+
+$ psql -v ON_ERROR_STOP=1 -f 20261129064500_sku_sin_espacios.sql
+BEGIN
+psql:/tmp/mig.sql:27: ERROR:  abortado: 1 grupos de filas comparten SKU al recortarlo; hay que decidir cuales se quedan antes de aplicar esta migracion
+CONTEXT:  PL/pgSQL function inline_code_block line 12 at RAISE
+exit=3
+
+el rollback no toco nada (constraint sigue siendo el viejo):
+CHECK (((sku = upper(sku)) AND ((char_length(sku) >= 1) AND (char_length(sku) <= 40))))
+y las filas siguen ahi para que decida una persona:
+D10-COL|7
+D10-COL |8
+
+== B. sin colision, la migracion se aplica y normaliza la fila sucia que queda ==
+se borra solo la fila limpia para dejar una fila con espacio sobrante (y que el paso 2 tenga trabajo real):
+DELETE 1
+D10-COL |8
+
+$ psql -v ON_ERROR_STOP=1 -f 20261129064500_sku_sin_espacios.sql
+BEGIN
+DO
+UPDATE 1
+ALTER TABLE
+ALTER TABLE
+COMMIT
+exit=0
+
+constraint despues:
+CHECK (((sku = btrim(sku)) AND (sku = upper(sku)) AND ((char_length(sku) >= 1) AND (char_length(sku) <= 40))))
+filas sin recortar (debe ser 0):
+0
+la fila que estaba sucia quedo normalizada:
+D10-COL|7

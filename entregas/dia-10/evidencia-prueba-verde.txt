@@ -1,0 +1,10 @@
+PASO 05 DEL DIA 10: la misma prueba, despues de la migracion
+
+$ npx playwright test tests/sku-duplicado.spec.js
+exit code real: 0
+
+  6 passed (14.3s)
+
+nota: el primer corrido tras la migracion dio 1 failed por ECONNRESET del proxy
+kong local en un POST (no fue un fallo de logica); el segundo corrido dio 6 passed.
+CI ya trae retries: 1, que es justamente lo que absorbe ese reinicio.
