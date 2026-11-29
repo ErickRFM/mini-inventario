@@ -1,0 +1,305 @@
+
+Running 11 tests using 1 worker
+
+  x   1 [escritorio] › tests\editar-producto.spec.js:28:3 › editar producto › guarda una nueva cantidad y la refleja en la tarjeta, el resumen y Supabase (11.1s)
+  x   2 [escritorio] › tests\editar-producto.spec.js:64:3 › editar producto › cancelar restaura la cantidad sin escribir en Supabase (11.2s)
+  x   3 [escritorio] › tests\editar-producto.spec.js:87:3 › editar producto › no guarda si otro proceso borró el producto: avisa en la fila y no hay efecto (11.1s)
+  ok  4 [escritorio] › tests\inventario.spec.js:22:3 › acceso › la primera visita no afirma que la sesión terminó (334ms)
+  ok  5 [escritorio] › tests\inventario.spec.js:28:3 › acceso › iniciar sesión muestra el inventario privado (584ms)
+  ok  6 [escritorio] › tests\inventario.spec.js:36:3 › acceso › rechaza una contraseña incorrecta (719ms)
+  x   7 [escritorio] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase (11.0s)
+  x   8 [escritorio] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo (10.9s)
+  x   9 [escritorio] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo (11.0s)
+  x  10 [escritorio] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo (10.9s)
+  ok 11 [escritorio] › tests\inventario.spec.js:117:3 › inventario › rechaza el formulario con campos vacíos (682ms)
+
+
+  1) [escritorio] › tests\editar-producto.spec.js:28:3 › editar producto › guarda una nueva cantidad y la refleja en la tarjeta, el resumen y Supabase 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.product-card').filter({ has: getByText('EDIT-RG6643', { exact: true }) })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.product-card').filter({ has: getByText('EDIT-RG6643', { exact: true }) }) with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('EDIT-RG6643', { exact: true }) })
+
+
+       at ayuda.js:64
+
+      62 |   // el mensaje, aunque el producto se guardaba bien.
+      63 |   const tarjeta = tarjetaDe(page, sku);
+    > 64 |   await expect(tarjeta).toBeVisible();
+         |                         ^
+      65 |   await expect(tarjeta.getByLabel('Nueva cantidad')).toHaveValue(String(cantidad));
+      66 | }
+      67 |
+        at agregarProducto (C:\Users\erik5\OneDrive\Escritorio\taller\tests\ayuda.js:64:25)
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\editar-producto.spec.js:35:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\editar-producto-editar-pro-81427-rjeta-el-resumen-y-Supabase-escritorio\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\editar-producto-editar-pro-81427-rjeta-el-resumen-y-Supabase-escritorio\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\editar-producto-editar-pro-81427-rjeta-el-resumen-y-Supabase-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\editar-producto-editar-pro-81427-rjeta-el-resumen-y-Supabase-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [escritorio] › tests\editar-producto.spec.js:64:3 › editar producto › cancelar restaura la cantidad sin escribir en Supabase 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.product-card').filter({ has: getByText('CANC-QK0Q2P', { exact: true }) })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.product-card').filter({ has: getByText('CANC-QK0Q2P', { exact: true }) }) with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('CANC-QK0Q2P', { exact: true }) })
+
+
+       at ayuda.js:64
+
+      62 |   // el mensaje, aunque el producto se guardaba bien.
+      63 |   const tarjeta = tarjetaDe(page, sku);
+    > 64 |   await expect(tarjeta).toBeVisible();
+         |                         ^
+      65 |   await expect(tarjeta.getByLabel('Nueva cantidad')).toHaveValue(String(cantidad));
+      66 | }
+      67 |
+        at agregarProducto (C:\Users\erik5\OneDrive\Escritorio\taller\tests\ayuda.js:64:25)
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\editar-producto.spec.js:68:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\editar-producto-editar-pro-9a07e-ad-sin-escribir-en-Supabase-escritorio\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\editar-producto-editar-pro-9a07e-ad-sin-escribir-en-Supabase-escritorio\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\editar-producto-editar-pro-9a07e-ad-sin-escribir-en-Supabase-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\editar-producto-editar-pro-9a07e-ad-sin-escribir-en-Supabase-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [escritorio] › tests\editar-producto.spec.js:87:3 › editar producto › no guarda si otro proceso borró el producto: avisa en la fila y no hay efecto 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.product-card').filter({ has: getByText('BORRADO-MZWT0S', { exact: true }) })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.product-card').filter({ has: getByText('BORRADO-MZWT0S', { exact: true }) }) with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('BORRADO-MZWT0S', { exact: true }) })
+
+
+       at ayuda.js:64
+
+      62 |   // el mensaje, aunque el producto se guardaba bien.
+      63 |   const tarjeta = tarjetaDe(page, sku);
+    > 64 |   await expect(tarjeta).toBeVisible();
+         |                         ^
+      65 |   await expect(tarjeta.getByLabel('Nueva cantidad')).toHaveValue(String(cantidad));
+      66 | }
+      67 |
+        at agregarProducto (C:\Users\erik5\OneDrive\Escritorio\taller\tests\ayuda.js:64:25)
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\editar-producto.spec.js:94:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\editar-producto-editar-pro-a2000--en-la-fila-y-no-hay-efecto-escritorio\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\editar-producto-editar-pro-a2000--en-la-fila-y-no-hay-efecto-escritorio\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\editar-producto-editar-pro-a2000--en-la-fila-y-no-hay-efecto-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\editar-producto-editar-pro-a2000--en-la-fila-y-no-hay-efecto-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [escritorio] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.product-card').filter({ has: getByText('AG-CG7YLW', { exact: true }) })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.product-card').filter({ has: getByText('AG-CG7YLW', { exact: true }) }) with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('AG-CG7YLW', { exact: true }) })
+
+
+       at ayuda.js:64
+
+      62 |   // el mensaje, aunque el producto se guardaba bien.
+      63 |   const tarjeta = tarjetaDe(page, sku);
+    > 64 |   await expect(tarjeta).toBeVisible();
+         |                         ^
+      65 |   await expect(tarjeta.getByLabel('Nueva cantidad')).toHaveValue(String(cantidad));
+      66 | }
+      67 |
+        at agregarProducto (C:\Users\erik5\OneDrive\Escritorio\taller\tests\ayuda.js:64:25)
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\inventario.spec.js:61:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\inventario-inventario-agre-f1466-o-y-lo-persiste-en-Supabase-escritorio\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\inventario-inventario-agre-f1466-o-y-lo-persiste-en-Supabase-escritorio\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\inventario-inventario-agre-f1466-o-y-lo-persiste-en-Supabase-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\inventario-inventario-agre-f1466-o-y-lo-persiste-en-Supabase-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [escritorio] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.product-card').filter({ has: getByText('BAJO-W3Q9YU', { exact: true }) })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.product-card').filter({ has: getByText('BAJO-W3Q9YU', { exact: true }) }) with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('BAJO-W3Q9YU', { exact: true }) })
+
+
+       at ayuda.js:64
+
+      62 |   // el mensaje, aunque el producto se guardaba bien.
+      63 |   const tarjeta = tarjetaDe(page, sku);
+    > 64 |   await expect(tarjeta).toBeVisible();
+         |                         ^
+      65 |   await expect(tarjeta.getByLabel('Nueva cantidad')).toHaveValue(String(cantidad));
+      66 | }
+      67 |
+        at agregarProducto (C:\Users\erik5\OneDrive\Escritorio\taller\tests\ayuda.js:64:25)
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\inventario.spec.js:78:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\inventario-inventario-marc-e3098-uctos-por-debajo-del-mínimo-escritorio\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\inventario-inventario-marc-e3098-uctos-por-debajo-del-mínimo-escritorio\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\inventario-inventario-marc-e3098-uctos-por-debajo-del-mínimo-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\inventario-inventario-marc-e3098-uctos-por-debajo-del-mínimo-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [escritorio] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.product-card').filter({ has: getByText('IGUAL-5KSQ6X', { exact: true }) })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.product-card').filter({ has: getByText('IGUAL-5KSQ6X', { exact: true }) }) with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('IGUAL-5KSQ6X', { exact: true }) })
+
+
+       at ayuda.js:64
+
+      62 |   // el mensaje, aunque el producto se guardaba bien.
+      63 |   const tarjeta = tarjetaDe(page, sku);
+    > 64 |   await expect(tarjeta).toBeVisible();
+         |                         ^
+      65 |   await expect(tarjeta.getByLabel('Nueva cantidad')).toHaveValue(String(cantidad));
+      66 | }
+      67 |
+        at agregarProducto (C:\Users\erik5\OneDrive\Escritorio\taller\tests\ayuda.js:64:25)
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\inventario.spec.js:92:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-escritorio\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-escritorio\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\inventario-inventario-no-m-5cd17-la-cantidad-igual-al-mínimo-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [escritorio] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.product-card').filter({ has: getByText('EDIT-8VRJSX', { exact: true }) })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.product-card').filter({ has: getByText('EDIT-8VRJSX', { exact: true }) }) with timeout 10000ms
+      - waiting for locator('.product-card').filter({ has: getByText('EDIT-8VRJSX', { exact: true }) })
+
+
+       at ayuda.js:64
+
+      62 |   // el mensaje, aunque el producto se guardaba bien.
+      63 |   const tarjeta = tarjetaDe(page, sku);
+    > 64 |   await expect(tarjeta).toBeVisible();
+         |                         ^
+      65 |   await expect(tarjeta.getByLabel('Nueva cantidad')).toHaveValue(String(cantidad));
+      66 | }
+      67 |
+        at agregarProducto (C:\Users\erik5\OneDrive\Escritorio\taller\tests\ayuda.js:64:25)
+        at C:\Users\erik5\OneDrive\Escritorio\taller\tests\inventario.spec.js:104:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\inventario-inventario-actu-70172-uita-la-marca-de-stock-bajo-escritorio\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\inventario-inventario-actu-70172-uita-la-marca-de-stock-bajo-escritorio\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\inventario-inventario-actu-70172-uita-la-marca-de-stock-bajo-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\inventario-inventario-actu-70172-uita-la-marca-de-stock-bajo-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7 failed
+    [escritorio] › tests\editar-producto.spec.js:28:3 › editar producto › guarda una nueva cantidad y la refleja en la tarjeta, el resumen y Supabase 
+    [escritorio] › tests\editar-producto.spec.js:64:3 › editar producto › cancelar restaura la cantidad sin escribir en Supabase 
+    [escritorio] › tests\editar-producto.spec.js:87:3 › editar producto › no guarda si otro proceso borró el producto: avisa en la fila y no hay efecto 
+    [escritorio] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase 
+    [escritorio] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo 
+    [escritorio] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo 
+    [escritorio] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo 
+  4 passed (1.5m)

@@ -1,0 +1,27 @@
+
+Running 22 tests using 1 worker
+
+  ok  1 [escritorio] › tests\editar-producto.spec.js:28:3 › editar producto › guarda una nueva cantidad y la refleja en la tarjeta, el resumen y Supabase (1.4s)
+  ok  2 [escritorio] › tests\editar-producto.spec.js:64:3 › editar producto › cancelar restaura la cantidad sin escribir en Supabase (783ms)
+  ok  3 [escritorio] › tests\editar-producto.spec.js:87:3 › editar producto › no guarda si otro proceso borró el producto: avisa en la fila y no hay efecto (875ms)
+  ok  4 [escritorio] › tests\inventario.spec.js:22:3 › acceso › la primera visita no afirma que la sesión terminó (285ms)
+  ok  5 [escritorio] › tests\inventario.spec.js:28:3 › acceso › iniciar sesión muestra el inventario privado (617ms)
+  ok  6 [escritorio] › tests\inventario.spec.js:36:3 › acceso › rechaza una contraseña incorrecta (518ms)
+  ok  7 [escritorio] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase (780ms)
+  ok  8 [escritorio] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo (814ms)
+  ok  9 [escritorio] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo (750ms)
+  ok 10 [escritorio] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo (933ms)
+  ok 11 [escritorio] › tests\inventario.spec.js:117:3 › inventario › rechaza el formulario con campos vacíos (553ms)
+  ok 12 [movil] › tests\editar-producto.spec.js:28:3 › editar producto › guarda una nueva cantidad y la refleja en la tarjeta, el resumen y Supabase (1.4s)
+  ok 13 [movil] › tests\editar-producto.spec.js:64:3 › editar producto › cancelar restaura la cantidad sin escribir en Supabase (860ms)
+  ok 14 [movil] › tests\editar-producto.spec.js:87:3 › editar producto › no guarda si otro proceso borró el producto: avisa en la fila y no hay efecto (1.1s)
+  ok 15 [movil] › tests\inventario.spec.js:22:3 › acceso › la primera visita no afirma que la sesión terminó (351ms)
+  ok 16 [movil] › tests\inventario.spec.js:28:3 › acceso › iniciar sesión muestra el inventario privado (890ms)
+  ok 17 [movil] › tests\inventario.spec.js:36:3 › acceso › rechaza una contraseña incorrecta (698ms)
+  ok 18 [movil] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase (813ms)
+  ok 19 [movil] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo (853ms)
+  ok 20 [movil] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo (832ms)
+  ok 21 [movil] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo (959ms)
+  ok 22 [movil] › tests\inventario.spec.js:117:3 › inventario › rechaza el formulario con campos vacíos (557ms)
+
+  22 passed (22.3s)
