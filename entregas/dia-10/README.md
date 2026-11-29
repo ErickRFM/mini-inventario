@@ -6,7 +6,7 @@
 |---|---|---|
 | 02 "Confirmar el problema **en producción**" | **Sustituido** | No hay producción: el Día 9 no se publicó en Render (paso 02 de ese día es de Erick) y el `.env` apunta al stack local. La reproducción se hizo contra el stack local de Supabase y la app servida por la imagen Docker en `127.0.0.1:3099`. |
 | 05 "Verificar producción" y la evidencia "URL verificada" | **No hecho** | Mismo motivo. No existe una URL pública que verificar. |
-| Prerrequisito "main con pruebas verdes" | **No cumplido** | `main` sigue en `ebfb735`. La pila de pull requests #10→#16 queda abierta y sin fusionar; no fusiono. |
+| Prerrequisito "main con pruebas verdes" | **No cumplido** | `main` tiene **un solo commit**, `c9818db` ("Preparar Mini Inventario"): ningún día está fusionado. La pila de pull requests #1, #7→#9 y #10→#16 queda abierta; no fusiono. |
 
 Lo que **sí** está ejecutado: hipótesis escrita, reproducción con captura y datos de apoyo, issue #15
 abierto con `gh`, prueba roja antes, corrección en base, prueba verde después en local **y en CI**
@@ -31,6 +31,25 @@ de que el archivo es reproducible desde cero: no depende de que yo lo haya ejecu
 
 Lo que sí sigue siendo cierto: no hay proyecto remoto al que aplicar nada, porque no hay proyecto
 remoto. La nota del PR se corrigió al descubrir esto.
+
+### 0.2 Y también afirmé mal dónde estaba `main`
+
+La tabla de arriba decía "`main` sigue en `ebfb735`". Falso: `ebfb735` es el HEAD de `dia-06-ci`, o
+sea el punto del que **partió** el Día 7 (así lo registró `entregas/dia-07/README.md`). Lo copié a
+las bitácoras del Día 9 y del Día 10 como si fuera la posición de `main`, y nunca lo comprobé contra
+el remoto:
+
+```
+$ gh api repos/ErickRFM/mini-inventario/branches/main --jq '.commit.sha'
+c9818db
+$ gh api 'repos/ErickRFM/mini-inventario/commits?sha=main' --jq '.[].commit.message'
+Preparar Mini Inventario
+```
+
+`main` tiene **un solo commit**. Ninguno de los diez días está fusionado, lo cual es consecuencia
+directa de "no hagas merge" y no un accidente, pero la cifra que escribí estaba mal y hacía parecer
+que el Día 6 sí había llegado a `main`. El mismo error estaba en `entregas/dia-09/README.md` y se
+corrige en su propia rama (`dia-09-docker`, PR #14).
 
 ## 1. Qué pidió la guía
 
