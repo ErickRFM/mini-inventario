@@ -201,6 +201,11 @@ Tres corridas sobre tres heads, todas verdes, todas con los seis casos nuevos ej
 | `7312f49` | 46234620397 | `conclusion=success` |
 | `64fc2ce` | 46235129463 | `conclusion=success` |
 | `2c9f02e` | 46235254860 | `conclusion=success` |
+| `8a364a3` | 46235490852 | intento 1 **falló en el paso de infraestructura**, intento 2 `conclusion=success` |
+
+El intento 1 no falló en una prueba: reventó en "Preparar el entorno de pruebas", antes de que
+Playwright corriera. La causa está en §6(c), y es un defecto del `supabase/config.jsonc` que yo dejé en
+el repo.
 
 ```
 $ gh run view 46235254860 --log | grep sku-duplicado.spec.js
@@ -216,7 +221,7 @@ No basta con ver `pass`: se comprobó en el log que los seis casos nuevos **corr
 `conEspacio.codigo === '23514'` no puede ser verdadera si el `insert` fue `201` (en ese caso `codigo`
 queda `undefined`). El verde viene de la guarda, no de una prueba vacía.
 
-## 6. Dos cosas que encontré por el camino y no arreglé
+## 6. Tres cosas que encontré por el camino y no arreglé
 
 **a) El log de Playwright imprime la cabecera `apikey` y el JWT del usuario.** La primera corrida verde
 falló por un `ECONNRESET` del proxy Kong local a mitad de un `POST`, y el volcado de contexto del
@@ -236,6 +241,27 @@ modificar esos archivos para que una prueba pase. Queda como recomendación expl
 `nombre = btrim(nombre)`; el de `sku` no. Fue una asimetría de la migración original del Día 4, no una
 regresión posterior. Vale la pena nombrarlo: cuando la normalización vive solo en el front, cada
 cliente nuevo (móvil, importación, MCP de escritura) re-crea el bug.
+
+**c) El stack de CI usa puertos fijos y por eso dos pushes míos en colisión pueden romperlo.** El
+intento 1 del run `46235490852` (head `8a364a3`) murió así, sin que ninguna prueba llegara a correr:
+
+```
+failed to start docker container "supabase_db_taller": failed to set up container networking:
+driver failed programming external connectivity on endpoint supabase_db_taller: failed to bind
+host port 0.0.0.0:54322/tcp: address already in use
+```
+
+No es aleatorio: `supabase/config.jsonc` fija `"project_id": "taller"` y los puertos `54321` (Kong),
+`54322` (Postgres) y `54320` (shadow), así que **todo** job de este repo intenta publicar exactamente
+esos puertos con el mismo nombre de contenedor. Ese día acumulé cuatro pushes en cinco minutos y había
+tres jobs `supabase start` simultáneos. El `retries: 1` de Playwright no cubre esto porque el fallo es
+anterior a las pruebas: es un paso del workflow.
+
+Lo dejo documentado en lugar de arreglarlo en este PR, por dos motivos: tocar `.github/workflows` o el
+config para "que pase CI" es justo lo que la regla del proyecto prohíbe, y el arreglo merece su propia
+revisión. El candidato mínimo es un `concurrency` group en el job para serializar las corridas de CI;
+la alternativa más limpia sería quitar los puertos fijos del config, pero eso rompe la comodidad de
+apuntar el `.env` local a `54321` y no es un cambio de un renglón.
 
 ## 7. Comandos aprobados y rechazados
 
