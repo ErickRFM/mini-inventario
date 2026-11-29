@@ -3,6 +3,11 @@
 - Fecha: 2026-11-27
 - Repositorio: https://github.com/ErickRFM/mini-inventario
 - Rama de la entrega: `dia-01/entrega`
+- Pull request: [#1](https://github.com/ErickRFM/mini-inventario/pull/1) → `main`, abierto y **sin
+  checks** (este head no tiene workflow de CI; se añadió el Día 6).
+- Esta rama quedó en paralelo a `dia-02-planeacion`: las dos nacieron de `c9818db`, así que
+  `entregas/dia-01/` **no aparece** en las ramas de los días 2 a 10. Para que la carpeta del curso
+  llegue completa a `main`, el #1 se fusiona primero (o se rebasea `dia-02-planeacion` sobre él).
 
 ## Evidencia principal
 
