@@ -17,6 +17,9 @@ filas guardadas que el usuario lee como 'D10-ESP': 1
 lo que la base SI bloquea, para que el hallazgo no se lea como 'no hay validacion':
   cantidad -5 y minimo -3 -> 23514 por productos_cantidad_check / productos_minimo_check
   sku en minusculas       -> 23514 por productos_sku_check (exige sku = upper(sku))
+[nota 29-11, hallazgo 10 del revisor-pr: el parentesis describe solo una de las dos condiciones. Tras esta
+ migracion el check es (sku = btrim(sku) AND sku = upper(sku) AND char_length(sku) between 1 and 40), ver
+ evidencia-migracion.txt. La frase la imprime probar-sku-duplicado.py:130, no la base.]
 filas de sonda restantes tras limpiar: 0
 
 == fila de colision dejada por la prueba de la guarda, se retira ==

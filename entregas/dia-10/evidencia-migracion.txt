@@ -6,6 +6,9 @@ D10-COL|7
 D10-COL |8
 
 $ psql -v ON_ERROR_STOP=1 -f 20261129064500_sku_sin_espacios.sql
+[nota 29-11, hallazgo 12 del revisor-pr: esta linea esta abreviada. El archivo se copio dentro del
+ contenedor y psql lo abrio como /tmp/mig.sql en supabase_db_taller (ruta visible en el error de abajo).
+ La salida cruda no se modifico.]
 BEGIN
 psql:/tmp/mig.sql:27: ERROR:  abortado: 1 grupos de filas comparten SKU al recortarlo; hay que decidir cuales se quedan antes de aplicar esta migracion
 CONTEXT:  PL/pgSQL function inline_code_block line 12 at RAISE
@@ -23,6 +26,9 @@ DELETE 1
 D10-COL |8
 
 $ psql -v ON_ERROR_STOP=1 -f 20261129064500_sku_sin_espacios.sql
+[nota 29-11, hallazgo 12 del revisor-pr: esta linea esta abreviada. El archivo se copio dentro del
+ contenedor y psql lo abrio como /tmp/mig.sql en supabase_db_taller (ruta visible en el error de abajo).
+ La salida cruda no se modifico.]
 BEGIN
 DO
 UPDATE 1
