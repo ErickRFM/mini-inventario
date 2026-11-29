@@ -182,6 +182,13 @@ volvió a ejecutar con el mismo resultado** → `evidencia-bateria-completa.txt`
 `estado-supabase-mcp.txt` documenta que desde dentro del contenedor `127.0.0.1` es `trust` y que
 desde el host una contraseña mala produce `FATAL: password authentication failed`.
 
+## 5.8 CI del PR #13
+
+`gh run view 46231814641` → `status=completed`, `conclusion=success`, en el PR #13
+(`dia-08-mcp` → `dia-07-skill`). Las pruebas Playwright corrieron contra el stack desechable de CI;
+ningún archivo de este PR toca la app, así que el verde confirma que el Día 8 no rompió nada, no que
+el MCP funcione en CI (el MCP no se prueba ahí: necesita el stack local).
+
 ## 6. Los tres errores que cometí y cómo se vieron
 
 1. **La migración mentía sobre el estado probado.** El archivo decía `nologin`; la base tenía
