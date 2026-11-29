@@ -336,3 +336,38 @@ la migración a mano (§0.1) y que `main` estaba en `ebfb735` (§0.2). La primer
 del run; la segunda la desmontó un `gh api` de tres segundos que nunca había corrido. Las dos salieron
 de copiar un valor de una bitácora anterior en vez de medirlo otra vez, y ambas estaban en documentos ya
 publicados. Un SHA que recuerdo es tan sospechoso como un verde que no rompí.
+
+## 9. Prompts clave
+
+Sección agregada el 29-11-2026 al auditar las diez bitácoras: la rúbrica del curso pide «los prompts clave
+que usaste» y esta página no los tenía. Los textos salen de la guía original y del historial de la sesión.
+
+Los dos que la guía del Día 10 prescribe, tal cual:
+
+> Tenemos este reporte de producción: [pega el reporte]. Usa playwright-cli en la URL pública para
+> reproducirlo y toma una captura. Revisa los logs recientes con el MCP de Render y consulta los datos con
+> Supabase en solo lectura. Explica la causa. No cambies nada todavía.
+
+> Corrige el issue validando el dato en la web y agregando una restricción en la base con una migración
+> mediante el MCP de Supabase. Primero muéstrame cuántas filas incumplen la regla y propón qué hacer con
+> ellas. Espera mi aprobación antes de modificar datos o aplicar el SQL. Después corre las pruebas.
+
+Ninguno de los dos era ejecutable literal en este proyecto, y la diferencia importa para calificar el día:
+
+* «URL pública» y «MCP de Render» no existen: nunca hay servicio en Render ni conector instalado (tarea #31,
+  pendiente de Erick). La reproducción se hizo contra el contenedor local `mini-d9` en `127.0.0.1:3099`, que
+  sí es una dirección de red real servida por la imagen, y quedó marcada como sustituto en §0.
+* «MCP de Supabase» tampoco estaba disponible: el servidor se desconectó a mitad de tanda. El conteo de filas
+  en colisión y la aplicación de la migración se hicieron con `psql` dentro de `supabase_db_taller`, solo en
+  la base local (§7 lo lista como rechazo deliberado respecto a entornos remotos).
+* «Espera mi aprobación antes de modificar datos» sí se cumplió al pie de la letra: la migración aborta ante
+  colisiones en lugar de decidir, y ninguna fila existente fue borrada ni reasignada.
+
+Los que de verdad movieron el trabajo, textuales del historial:
+
+> sigue con lo local, no necesitas hacer operaciones en la nube
+
+> revisa que esten completos los reportes y tengan todo
+
+El primero acotó el alcance a lo que yo podía ejecutar sin consolas ajenas; el segundo produjo esta sección y
+las correcciones de las bitácoras de los días 1, 2, 4, 5 y 7.
