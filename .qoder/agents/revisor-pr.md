@@ -13,8 +13,8 @@ disallowedTools:
   - NotebookEdit
 permissionMode: plan
 model: inherit
-maxTurns: 12
-timeoutMins: 8
+maxTurns: 30
+timeoutMins: 20
 color: cyan
 ---
 
