@@ -1,0 +1,32 @@
+Estado de las conexiones de Render medido el 2026-11-29 (paso 03 del Dia 9)
+
+1. Endpoint del MCP de Render (sin credencial, solo para saber si existe):
+   $ curl -s -o /dev/null -w "%{http_code}" --max-time 20 https://mcp.render.com/mcp
+   https://mcp.render.com/mcp -> 401
+   401 = el servidor existe, esta arriba y pide token. No es un fallo de red.
+
+2. API de Render (probada para ver si habia un camino sin OAuth):
+   https://api.render.com/v2/services -> 404
+   https://render.com/api/v2 -> 404
+   La API documentada exige un API key propio de la cuenta; sin cabecera no hay lectura posible.
+
+3. Catalogo de conectores de Qoder (search_extensions, kinds=["mcp"], query="Render deploy logs services"):
+   items: []
+   pages: [{kind: "mcp", source: "official", totalSize: 0, hasMore: false,
+            paginationScope: "result_window", failures: []}]
+   totalSize 0 con failures [] = la busqueda se ejecuto y no devolvio candidatos; no es un error del
+   cliente. Aun asi, `paginationScope: result_window` significa que la pagina describe solo la ventana
+   actual, no el catalogo completo, asi que se lee como "no hay conector de Render publicado" y no como
+   "Render jamas tendra uno".
+
+4. CLI:
+   $ command -v render
+   render CLI no instalado
+   No lo instale: instalar una CLI global en la maquina de Erick requiere su aprobacion.
+
+Conclusion del dia: el paso 03 ("Registrar el MCP de Render para leer despliegues y logs") no es
+ejecutable desde este entorno. Hace falta, por orden de preferencia, que Erick autorice una de estas
+dos vias:
+  a) instalar `render` CLI y darle un API key de SOLO LECTURA creado en su consola; o
+  b) configurar el MCP remoto https://mcp.render.com/mcp en Qoder y completar su flujo OAuth.
+Ninguna de las dos la puedo hacer yo: la credencial es suya y la autorizacion de instalar es suya.
