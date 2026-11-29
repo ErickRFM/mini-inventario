@@ -429,10 +429,10 @@ async function iniciarAplicacion() {
   } catch (error) {
     mostrarAutenticacion(error.message, true);
   }
-  observarSesion((session) => {
+  observarSesion((session, event) => {
     if (session) {
       void mostrarInventario(session);
-    } else {
+    } else if (event !== "INITIAL_SESSION") {
       mostrarAutenticacion("Tu sesión finalizó. Inicia sesión de nuevo.");
     }
   });

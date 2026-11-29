@@ -1,0 +1,21 @@
+
+Running 16 tests using 1 worker
+
+  ok  1 [escritorio] › tests\inventario.spec.js:22:3 › acceso › la primera visita no afirma que la sesión terminó (591ms)
+  ok  2 [escritorio] › tests\inventario.spec.js:28:3 › acceso › iniciar sesión muestra el inventario privado (898ms)
+  ok  3 [escritorio] › tests\inventario.spec.js:36:3 › acceso › rechaza una contraseña incorrecta (913ms)
+  ok  4 [escritorio] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase (1.5s)
+  ok  5 [escritorio] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo (1.4s)
+  ok  6 [escritorio] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo (1.3s)
+  ok  7 [escritorio] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo (1.9s)
+  ok  8 [escritorio] › tests\inventario.spec.js:117:3 › inventario › rechaza el formulario con campos vacíos (1.4s)
+  ok  9 [movil] › tests\inventario.spec.js:22:3 › acceso › la primera visita no afirma que la sesión terminó (733ms)
+  ok 10 [movil] › tests\inventario.spec.js:28:3 › acceso › iniciar sesión muestra el inventario privado (1.1s)
+  ok 11 [movil] › tests\inventario.spec.js:36:3 › acceso › rechaza una contraseña incorrecta (1.2s)
+  ok 12 [movil] › tests\inventario.spec.js:57:3 › inventario › agrega un producto y lo persiste en Supabase (1.6s)
+  ok 13 [movil] › tests\inventario.spec.js:72:3 › inventario › marca los productos por debajo del mínimo (1.3s)
+  ok 14 [movil] › tests\inventario.spec.js:86:3 › inventario › no marca como stock bajo la cantidad igual al mínimo (1.1s)
+  ok 15 [movil] › tests\inventario.spec.js:100:3 › inventario › actualizar la cantidad quita la marca de stock bajo (1.5s)
+  ok 16 [movil] › tests\inventario.spec.js:117:3 › inventario › rechaza el formulario con campos vacíos (1.1s)
+
+  16 passed (24.4s)

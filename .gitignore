@@ -3,6 +3,14 @@ node_modules/
 dist/
 npm-debug.log*
 
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/tests/.auth/
+/.playwright-cli/
+
 # Python
 .venv/
 venv/
