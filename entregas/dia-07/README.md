@@ -1,6 +1,7 @@
 # Día 7 — Skill de pruebas y subagente revisor
 
-Rama `dia-07-skill` · parte de `dia-06-ci` · HEAD previo a este trabajo `ebfb735`.
+Rama `dia-07-skill` · parte de `dia-06-ci` · HEAD previo a este trabajo `ebfb735` · PR
+[#12](https://github.com/ErickRFM/mini-inventario/pull/12) con `Pruebas unitarias y E2E` en **pass**.
 
 Lo que pedía el día: convertir en **skill** las reglas que se aprendieron al romper CI el Día 6,
 medirla con un experimento **con skill / sin skill**, crear un **subagente revisor** llamado
@@ -132,6 +133,11 @@ Causa real: `public/styles.css:560` tiene `.inline-edit-error:empty { display: n
 `<p role="alert">` no existe en el árbol de accesibilidad mientras no hay error. Aserción correcta:
 `toBeHidden()`. La lección quedó dentro de la skill (regla 12 ampliada + fila nueva en la tabla de
 atajos), que es el mecanismo que este día se pretendía entrenar.
+
+Salida cruda de esa etapa roja: `entregas/dia-07/pruebas-ciego-app.txt` (11 casos, **4 passed /
+7 failed**, los siete con `expect(locator).toBeVisible() failed` o `element(s) not found`, incluido
+`cancelar restaura la cantidad sin escribir en Supabase`). Su contraparte verde está en
+`entregas/dia-07/pruebas-verdes.txt` (22 casos, 22 passed).
 
 ## 6. Estado final verificado
 
