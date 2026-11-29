@@ -37,13 +37,17 @@ function parseJson(texto) {
   return JSON.parse(texto.slice(texto.indexOf('{'), texto.lastIndexOf('}') + 1));
 }
 
+const VARIABLES = ['SUPABASE_URL', 'SUPABASE_KEY', 'TEST_EMAIL', 'TEST_PASSWORD'];
+const SENSIBLES = ['SUPABASE_KEY', 'TEST_PASSWORD'];
+
 function escribirEnv(clave, valor) {
   const archivo = process.env.GITHUB_ENV;
   if (!archivo) throw new Error(`Falta GITHUB_ENV; no se puede exportar ${clave}.`);
+  // El runner repite en el log las variables que llegan desde GITHUB_ENV, así que
+  // primero se registran como valores a ocultar; sin esto la contraseña quedaría visible.
+  if (SENSIBLES.includes(clave)) console.log(`::add-mask::${valor}`);
   fs.appendFileSync(archivo, `${clave}=${valor}\n`);
 }
-
-const VARIABLES = ['SUPABASE_URL', 'SUPABASE_KEY', 'TEST_EMAIL', 'TEST_PASSWORD'];
 
 async function preparar() {
   const secretos = VARIABLES.map((nombre) => process.env[`CI_${nombre}`]);
