@@ -1,0 +1,17 @@
+EL HEALTHCHECK NO ES VACIO: tres comprobaciones ejecutadas
+
+1) expansion de ${PORT} dentro del CMD del healthcheck (docker exec sh -c 'echo ...')
+   URL real evaluada: http://127.0.0.1:3000/health
+
+2) estado con el servidor funcionando
+   health=healthy  estado=running
+
+3) mismo wget, puerto sin backend (--health-cmd 'wget -qO- http://127.0.0.1:1/health || exit 1')
+   health=unhealthy  estado=running
+
+4) intento fallido de romperlo matando el proceso (documentado porque NO funciono)
+   pkill -f 'node server.js'  -> PID 1 sigue vivo, health=healthy
+   kill -STOP 1               -> ps muestra STAT=S, no T
+   Motivo: el init de un namespace PID ignora SIGTERM y SIGSTOP salvo que
+   el proceso registre handler. Node no lo registra, y por eso docker stop
+   espera el timeout y manda SIGKILL. La mutacion correcta es la del punto 3.

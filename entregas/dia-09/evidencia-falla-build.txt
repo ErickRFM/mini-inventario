@@ -1,0 +1,30 @@
+PASO 04 DE LA GUIA: anadir un comando inexistente al Dockerfile y localizar la causa exacta
+
+Linea mutada (antes: RUN npm ci --omit=dev):
+4:RUN npm ci --omit=dev && optimizar-paquetes --prod
+
+docker build -t mini-inventario:d9-roto .
+#8 3.888 npm notice To update run: npm install -g npm@12.2.3
+#8 3.888 npm notice
+#8 4.000 /bin/sh: optimizar-paquetes: not found
+#8 ERROR: process "/bin/sh -c npm ci --omit=dev && optimizar-paquetes --prod" did not complete successfully: exit code: 127
+------
+ > [deps 4/4] RUN npm ci --omit=dev && optimizar-paquetes --prod:
+3.882 
+3.882 added 74 packages, and audited 75 packages in 2s
+3.882 
+3.882 31 packages are looking for funding
+3.882   run `npm fund` for details
+optimizar-paquetes: not found
+------
+Dockerfile:4
+--------------------
+   2 |     WORKDIR /app
+   3 |     COPY package.json package-lock.json ./
+   4 | >>> RUN npm ci --omit=dev && optimizar-paquetes --prod
+   5 |     
+   6 |     FROM node:22.20.0-alpine
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c npm ci --omit=dev && optimizar-paquetes --prod" did not complete successfully: exit code: 127
+
+exit code del build: ver linea ERROR (127 = comando no encontrado)

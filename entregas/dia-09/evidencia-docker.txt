@@ -1,0 +1,27 @@
+IMAGEN
+mini-inventario:d9  id=ec66df30225f  tamano=246MB
+
+CONTENIDO DE /app DENTRO DE LA IMAGEN (sin .env, sin tests, sin entregas, sin supabase, sin mcp-inventario)
+  .
+  ..
+  node_modules
+  package.json
+  public
+  server.js
+
+USUARIO DEL PROCESO (no es root)
+  uid=1000(node) gid=1000(node) groups=1000(node)
+
+RUTAS DEL SERVICIO (contenedor con SUPABASE_URL y SUPABASE_KEY por entorno)
+  /                      -> HTTP 200, 9035 bytes
+  /health                -> HTTP 200, 15 bytes
+  /config.js             -> HTTP 200, 224 bytes
+  /vendor/supabase.js    -> HTTP 200, 221417 bytes
+  /noexiste              -> HTTP 404, 13 bytes
+
+VARIABLES RECIBIDAS (solo largos, nunca el valor)
+  SUPABASE_URL=22  SUPABASE_KEY=153  NODE_ENV=production  PORT=3000
+
+SALUD
+  health=healthy  estado=running  reinicios=0
+  ultima salida del check: exit=0 {"status":"ok"}
