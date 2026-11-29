@@ -5,7 +5,12 @@
 - La migración **no se ha aplicado** a un proyecto Supabase.
 - El MCP operativo limitado al proyecto y su OAuth siguen pendientes; el plugin disponible es documental.
 - No se han creado los dos usuarios confirmados ni comprobado el aislamiento real.
-- No hay capturas de las dos sesiones ni pull request de este día.
+- No hay capturas de las dos sesiones.
+- Corrección de esta bitácora el 29-11-2026: decía «ni pull request de este día». Ya no es cierto.
+  El PR **[#9](https://github.com/ErickRFM/mini-inventario/pull/9)** (`dia-04-supabase` → `dia-03-web`)
+  se abrió el 29 de noviembre al construir la pila de ramas, después de redactar esta página. Lo que
+  sigue sin abrirse es la evidencia, no el PR: el #9 no tiene checks porque `.github/workflows/ci.yml`
+  se agregó el Día 6 y no está en este head.
 
 ## Implementación local preparada
 
@@ -65,4 +70,5 @@ Las pruebas ampliadas también detectaron que una contraseña vacía podía envi
 3. Configurar `.env` local solo con `SUPABASE_URL` y una llave publishable o anon.
 4. Crear dos usuarios confirmados y productos distintos para cada uno.
 5. Comprobar aislamiento en lectura y actualización; tomar una captura real de cada sesión.
-6. Añadir las capturas a esta bitácora, confirmar que `.env` no está versionado y abrir el pull request.
+6. Añadir las capturas a esta bitácora y confirmar que `.env` no está versionado. El pull request ya
+   está abierto (#9); falta la evidencia de nube, no la revisión.
