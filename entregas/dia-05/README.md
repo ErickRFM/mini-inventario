@@ -1,6 +1,8 @@
 # Día 5 — Prueba tu app con los ojos del agente
 
-Rama: `dia-05-pruebas` (apilada sobre `dia-04-supabase`).
+Rama: `dia-05-pruebas` (apilada sobre `dia-04-supabase`) · PR
+[#10](https://github.com/ErickRFM/mini-inventario/pull/10), abierto y **sin checks**: este head no
+contiene `.github/workflows/ci.yml`, que llegó el Día 6, así que nunca corrió CI.
 
 ## 1. Herramientas instaladas
 
