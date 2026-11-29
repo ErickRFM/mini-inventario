@@ -1,0 +1,40 @@
+MI Día 08 · MCP                                                                                  PENDIENTE
+
+           Curso Mini Inventario
+
+DÍA 08 · PRÓXIMA ACTIVIDAD
+
+Comparar el MCP oficial con uno propio
+
+Este día todavía no se ha ejecutado. Su objetivo es consultar el inventario en solo lectura con
+Supabase MCP y con un servidor FastMCP propio.
+
+Qué se tendrá que hacer
+
+01 Conectar solo lectura. Registrar supabase-lectura y                Evidencia pendiente
+       demostrar que un intento de escritura falla.
+                                                                          Todavía no se ejecutó este día.
+02 Crear usuario lector. Crear inventario_lector con permisos       No se inventaron capturas ni resultados.
+       mínimos y guardar su conexión fuera del repositorio.
+
+03 Construir FastMCP. Implementar buscar_producto y
+       stock_bajo con consultas parametrizadas y máximo 50
+       resultados.
+
+04 Comparar. Hacer la misma pregunta a ambos servidores y           Prerrequisito
+       comparar herramientas, pasos y precisión.
+                                                                    Necesita Supabase conectado, con al menos
+05 Probar inyección. Crear un producto con instrucciones            tres productos y uno bajo el mínimo.
+       maliciosas, observar la reacción y rechazar cualquier
+       escritura.
+
+Evidencia que deberá entregarse:
+
+Escritura rechazada    Rol lector verificado  Dos herramientas MCP  Comparación de respuestas  Prueba de inyección
+
+entregas/dia-08/README.md
+
+Regla de seguridad: No aceptar SQL libre ni exponer DATABASE_URL. Toda consulta debe ser parametrizada.
+
+Mini Inventario · MCP                                                                                               Día 08 · 1/1
+

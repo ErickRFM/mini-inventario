@@ -1,0 +1,14 @@
+servidor: {'name': 'inventario-lectura', 'version': '4.2.6'} protocolo: 2025-03-26
+herramientas: ['buscar_producto', 'stock_bajo']
+
+call stock_bajo({}) ->
+    {"filas": [{"nombre": "Cinta métrica", "sku": "BAJO-KNYKR1", "cantidad": 2, "minimo": 5, "faltan": 3}], "limite": 50}
+    isError: False
+
+call buscar_producto({'nombre': '%'}) ->
+    {"filas": [], "limite": 50}
+    isError: False
+
+== id=5 {"jsonrpc": "2.0", "id": 5, "result": {"content": [{"text": "Unknown tool: 'ejecutar_sql'", "type": "text"}], "isError": true}}
+
+proceso del servidor terminado por el lado del cliente: ok

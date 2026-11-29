@@ -1,0 +1,36 @@
+Estado del Supabase MCP y de la autenticacion del rol lector (Dia 8, 2026-11-29)
+
+CONECTOR SUPABASE INSTALADO EN QODER DESKTOP
+  Leido con Qoder Settings > Connectors (action=list_servers, same-day):
+    entry: plugin:supabase:supabase
+    transport: streamableHttp
+    authorizationKind: hosted-oauth
+    status: ready            <-- "listo" se refiere a la conexion del conector, no a acceso al proyecto
+  Herramientas que expone (action=list_tools): 1 sola -> search_docs
+    No existe execute_sql, ni get_advisors, ni ninguna herramienta que corra SQL.
+  Llamada real a mcp__supabase__search_docs con ese conector:
+    Error: Unauthorized
+  Consecuencia: este Dia no se puede comparar contra un Supabase MCP de proyecto
+    porque el conector instalado es de documentacion y ademas no esta autorizado.
+
+SERVIDOR MCP OFICIAL
+  curl -so /dev/null -w '%{http_code}' https://mcp.supabase.com/mcp  ->  401
+  401 sin token es el resultado esperado: el servidor esta arriba y pide OAuth.
+  Completar ese OAuth le corresponde a Erick (Settings > Connectors > supabase > Authorize).
+
+AUTENTICACION DEL ROL inventario_lector (local)
+  Desde DENTRO del contenedor, `psql -h 127.0.0.1 -U inventario_lector` sin contrasena:
+    conecto y devolvio 1            <-- regla trust de 127.0.0.1 dentro del network namespace
+  Desde el HOST (psycopg, puerto publicado 54322) con contrasena deliberadamente mala:
+    OperationalError: connection to server at "127.0.0.1", port 54322 failed:
+    FATAL: password authentication failed
+    <-- por eso la contraseña de MCP_DB_PASSWORD si es la frontera fuera del contenedor
+  Quien puede ejecutar `docker exec` en esta maquina ya tiene control total de la base,
+    asi que la regla trust interna no amplio el ataque: no se cuenta como vulnerabilidad
+    del diseno, pero queda documentada porque cambia QUE protege la contrasena.
+
+  pg_hba_file_rules no se pudo releer al final de la sesion:
+    ERROR: permission denied for function pg_hba_file_rules
+    (una lectura previa si devolvio las filas; la columna address es text y la vista
+     exige privilegios que esta sesion perdio). No se reprinta el contenido de memoria:
+     las dos pruebas de conexion de arriba son la evidencia que se sostiene.
