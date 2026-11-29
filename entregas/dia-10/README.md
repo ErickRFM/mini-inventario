@@ -51,6 +51,31 @@ directa de "no hagas merge" y no un accidente, pero la cifra que escribí estaba
 que el Día 6 sí había llegado a `main`. El mismo error estaba en `entregas/dia-09/README.md` y se
 corrige en su propia rama (`dia-09-docker`, PR #14).
 
+### 0.3 Cuáles pull requests tienen CI y cuáles no
+
+Para que no se lea "todo el stack está verde" donde no lo está:
+
+| PR | Rama | CI |
+|---|---|---|
+| #1, #7, #8, #9, #10 | `dia-01/entrega`…`dia-05-pruebas` | **sin checks** |
+| #11, #12, #13, #14, #16 | `dia-06-ci`…`dia-10-incidente` | `pass` |
+
+No es que los cinco primeros fallen: es que **nunca corrieron**. `.github/workflows/ci.yml` se agregó
+el Día 6, y en un evento `pull_request` de mismo repositorio GitHub usa el workflow tal como existe en
+el *head* del PR. Esos cinco heads no tienen archivo, así que no hay job que listar:
+
+```
+$ gh pr checks 10
+no checks reported on the 'dia-05-pruebas' branch
+$ git cat-file -e 9fd1f4e:.github/workflows/ci.yml
+fatal: path '.github/workflows/ci.yml' exists on disk, but not in '9fd1f4e'
+$ gh run list --branch dia-05-pruebas        # (salida vacía, igual que en las otras cuatro ramas)
+```
+
+Consecuencia práctica para Erick al fusionar en orden #7→#16: del #10 hacia atrás no hay evidencia
+automática que lo respalde, y desde #11 ya la hay. Si se quiere CI en los primeros, la única forma
+honesta es que ese workflow llegue rebaseando hacia atrás, no reetiquetarlos como verdes.
+
 > La salida cruda de cada paso está en este mismo directorio: `evidencia-reproduccion.txt`,
 > `evidencia-prueba-roja.txt`, `evidencia-migracion.txt`, `evidencia-post-migracion.txt`,
 > `evidencia-prueba-verde.txt`, `evidencia-ci-infra-falla.txt`, las dos `captura-*.png` y el script
