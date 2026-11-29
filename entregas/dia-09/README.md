@@ -217,3 +217,37 @@ Rechazado deliberadamente:
   discutirlo, porque cambiar el PID 1 es cambiar el manejo de señales de la app.
 * 246 MB es la imagen tal cual; sin la etapa `deps` sería más grande aún. No se midió contra una
   variante `distroless` porque no hace falta para el día.
+
+## 8. Prompts clave
+
+Agregado el 29-11-2026 al auditar las bitácoras: la rúbrica del curso vale 20 puntos por registrar
+«prompts clave, un error de la IA, un comando aprobado o rechazado y cómo comprobaste», y esta página tenía
+los tres últimos pero no los primeros.
+
+Los dos que la guía del Día 9 prescribe, textuales:
+
+> Crea un Dockerfile para Mini Inventario y un .dockerignore que excluya .env, node_modules, tests y
+> entregas. La app debe escuchar en 0.0.0.0 y en process.env.PORT. No copies secretos a la imagen.
+> Explícame cada instrucción.
+
+> Usa el MCP de Render para listar el último despliegue de mi servicio y leer sus logs. Explícame la causa
+> exacta de la falla y qué línea la provocó. No cambies variables ni lances despliegues sin preguntarme.
+
+El primero se ejecutó como está escrito y su resultado es §2 con la explicación instrucción por instrucción.
+Del segundo no hubo manera: no hay MCP de Render configurado y el endpoint `https://mcp.render.com/mcp`
+responde 401 (queda medido en §0 y en `estado-render.txt`), así que el diagnóstico del paso 04 se hizo con
+`docker build` contra la línea `RUN npm run no-existe` y su salida real en
+`evidencia-falla-build.txt`. Es el equivalente local del ejercicio, no el ejercicio: quien califique debe
+leerlo como sustituto declarado, no como el logs de Render.
+
+Los prompts de Erick que fijaron el alcance del día, textuales:
+
+> Faltan la 7 8 9 10 — hay que termionarlas desde la 5 nmms hay hacerlo en local ya vale queso jajaja si
+> puedes hacerlo y conexiones ps ya
+
+> sigue con lo local, no necesitas hacer operaciones en la nube
+
+El segundo es lo que convierte el «no toqué Render» en una instrucción recibida y no en una omisión mía. El
+primero ordenó la tanda completa de los días 5 a 10 en una sola sesión, con la condición de separar siempre
+lo ejecutable en local de lo que necesita sus credenciales.
+
