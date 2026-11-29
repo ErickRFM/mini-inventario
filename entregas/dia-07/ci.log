@@ -1,0 +1,8 @@
+CI  Pruebas unitarias y E2E	Pruebas de Playwright	2026-11-29T05:41:41.7755975Z   ✓   1 [escritorio] › tests/editar-producto.spec.js:28:3 › editar producto › guarda una nueva cantidad y la refleja en la tarjeta, el resumen y Supabase (789ms)
+CI  Pruebas unitarias y E2E	Pruebas de Playwright	2026-11-29T05:41:42.3703224Z   ✓   2 [escritorio] › tests/editar-producto.spec.js:64:3 › editar producto › cancelar restaura la cantidad sin escribir en Supabase (583ms)
+CI  Pruebas unitarias y E2E	Pruebas de Playwright	2026-11-29T05:41:42.9202910Z   ✓   3 [escritorio] › tests/editar-producto.spec.js:87:3 › editar producto › no guarda si otro proceso borró el producto: avisa en la fila y no hay efecto (535ms)
+CI  Pruebas unitarias y E2E	Pruebas de Playwright	2026-11-29T05:41:47.6542738Z   ✓  12 [movil] › tests/editar-producto.spec.js:28:3 › editar producto › guarda una nueva cantidad y la refleja en la tarjeta, el resumen y Supabase (875ms)
+CI  Pruebas unitarias y E2E	Pruebas de Playwright	2026-11-29T05:41:48.2316047Z   ✓  13 [movil] › tests/editar-producto.spec.js:64:3 › editar producto › cancelar restaura la cantidad sin escribir en Supabase (562ms)
+CI  Pruebas unitarias y E2E	Pruebas de Playwright	2026-11-29T05:41:48.8302036Z   ✓  14 [movil] › tests/editar-producto.spec.js:87:3 › editar producto › no guarda si otro proceso borró el producto: avisa en la fila y no hay efecto (586ms)
+CI  Pruebas unitarias y E2E	Pruebas de Playwright	2026-11-29T05:41:52.4296441Z   22 passed (13.1s)
+CI  Pruebas unitarias y E2E	Pruebas de Playwright	2026-11-29T05:41:52.4318142Z ##[notice]  22 passed (13.1s)

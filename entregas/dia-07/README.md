@@ -141,6 +141,20 @@ $ npm test                 → fail 0
 $ git diff --numstat public/app.js → vacío (producción idéntica a HEAD)
 ```
 
+En el flujo de CI, sobre un stack de Supabase desechable (run `46230127731`, intento 1,
+`Pruebas unitarias y E2E` → **pass** en 1m49s):
+
+```
+✓  1 [escritorio] › tests/editar-producto.spec.js:28 › guarda una nueva cantidad y la refleja…
+✓  2 [escritorio] › tests/editar-producto.spec.js:64 › cancelar restaura la cantidad sin escribir…
+✓  3 [escritorio] › tests/editar-producto.spec.js:87 › no guarda si otro proceso borró el producto…
+22 passed (13.1s)
+```
+
+Mismos 22 en local y en CI, y las 6 pruebas nuevas corren en una base limpia: el helper sin copy
+no depende de datos residuales. Extracto del log: `entregas/dia-07/ci.log` (8 líneas, sin patrones
+de credencial).
+
 ## 7. Flakiness del entorno (no es del código)
 
 Mientras corría el experimento 2 aparecieron dos fallos que no venían del copy:
