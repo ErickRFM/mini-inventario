@@ -194,12 +194,22 @@ Y sin regresión visible (`captura-post-migracion.png`): 3 tarjetas reales, `Pro
 
 ### 5.5 CI del PR #16
 
+Tres corridas sobre tres heads, todas verdes, todas con los seis casos nuevos ejecutándose:
+
+| HEAD | Run | Resultado |
+|---|---|---|
+| `7312f49` | 46234620397 | `conclusion=success` |
+| `64fc2ce` | 46235129463 | `conclusion=success` |
+| `2c9f02e` | 46235254860 | `conclusion=success` |
+
 ```
-Pruebas unitarias y E2E  pass  1m55s   run 46234620397   conclusion=success
-  ✓  12 [escritorio] › tests/sku-duplicado.spec.js:44:1 › la base rechaza un SKU duplicado que solo difiere en espacios (113ms)
-  ✓  13 [escritorio] › tests/sku-duplicado.spec.js:65:1 › el rechazo no modifica la fila que ya existia (32ms)
-  ✓  14 [escritorio] › tests/sku-duplicado.spec.js:86:1 › el formulario web sigue recortando el SKU antes de guardarlo (406ms)
-  ✓  26 [movil] › … (las mismas tres)
+$ gh run view 46235254860 --log | grep sku-duplicado.spec.js
+  ✓  12 [escritorio] › tests/sku-duplicado.spec.js:44:1 › la base rechaza un SKU duplicado que solo difiere en espacios (109ms)
+  ✓  13 [escritorio] › tests/sku-duplicado.spec.js:65:1 › el rechazo no modifica la fila que ya existia (22ms)
+  ✓  14 [escritorio] › tests/sku-duplicado.spec.js:86:1 › el formulario web sigue recortando el SKU antes de guardarlo (403ms)
+  ✓  26 [movil]     › tests/sku-duplicado.spec.js:44:1 › la base rechaza un SKU duplicado que solo difiere en espacios (227ms)
+  ✓  27 [movil]     › tests/sku-duplicado.spec.js:65:1 › el rechazo no modifica la fila que ya existia (22ms)
+  ✓  28 [movil]     › tests/sku-duplicado.spec.js:86:1 › el formulario web sigue recortando el SKU antes de guardarlo (453ms)
 ```
 
 No basta con ver `pass`: se comprobó en el log que los seis casos nuevos **corrieron**, y la aserción

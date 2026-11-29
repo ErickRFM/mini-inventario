@@ -8,3 +8,21 @@ exit code real: 0
 nota: el primer corrido tras la migracion dio 1 failed por ECONNRESET del proxy
 kong local en un POST (no fue un fallo de logica); el segundo corrido dio 6 passed.
 CI ya trae retries: 1, que es justamente lo que absorbe ese reinicio.
+
+CORRIDAS DE CI DEL MISMO ARCHIVO (no local)
+
+  run 46234620397  head 7312f49  conclusion=success
+  run 46235129463  head 64fc2ce  conclusion=success
+  run 46235254860  head 2c9f02e  conclusion=success
+
+$ gh run view 46235254860 --log | grep sku-duplicado.spec.js
+  ok  12 [escritorio] tests/sku-duplicado.spec.js:44:1  la base rechaza un SKU duplicado que solo difiere en espacios (109ms)
+  ok  13 [escritorio] tests/sku-duplicado.spec.js:65:1  el rechazo no modifica la fila que ya existia (22ms)
+  ok  14 [escritorio] tests/sku-duplicado.spec.js:86:1  el formulario web sigue recortando el SKU antes de guardarlo (403ms)
+  ok  26 [movil]      tests/sku-duplicado.spec.js:44:1  la base rechaza un SKU duplicado que solo difiere en espacios (227ms)
+  ok  27 [movil]      tests/sku-duplicado.spec.js:65:1  el rechazo no modifica la fila que ya existia (22ms)
+  ok  28 [movil]      tests/sku-duplicado.spec.js:86:1  el formulario web sigue recortando el SKU antes de guardarlo (453ms)
+
+El runner levanta su propio stack efimero (scripts/preparar-stack-ci.mjs:64 -> supabase start) y
+aplica supabase/migrations/ en orden de marca de tiempo, asi que estas seis lineas tambien prueban
+que 20261129064500_sku_sin_espacios.sql es reproducible desde cero sin que yo la ejecute a mano.
