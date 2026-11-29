@@ -4,14 +4,33 @@
 
 | Punto de la guía | Estado | Por qué |
 |---|---|---|
-| 02 "Confirmar el problema **en producción**" | **Sustituido** | No hay producción: el Día 9 no se publicó en Render (paso 02 de ese día es de Erick). La reproducción se hizo contra el stack local de Supabase y la app servida por la imagen Docker en `127.0.0.1:3099`. |
+| 02 "Confirmar el problema **en producción**" | **Sustituido** | No hay producción: el Día 9 no se publicó en Render (paso 02 de ese día es de Erick) y el `.env` apunta al stack local. La reproducción se hizo contra el stack local de Supabase y la app servida por la imagen Docker en `127.0.0.1:3099`. |
 | 05 "Verificar producción" y la evidencia "URL verificada" | **No hecho** | Mismo motivo. No existe una URL pública que verificar. |
-| Migración en un proyecto real | **No hecho, a propósito** | Se aplicó solo en la base local de desarrollo. Aplicarla a un proyecto remoto requiere aprobación explícita de Erick y además el MCP de Supabase de proyecto, que sigue sin autenticarse (`Unauthorized`, ver Día 8). |
-| Prerrequisito "main con pruebas verdes" | **No cumplido** | `main` sigue en `ebfb735`. La pila de pull requests #10→#15 queda abierta y sin fusionar; no fusiono. |
+| Prerrequisito "main con pruebas verdes" | **No cumplido** | `main` sigue en `ebfb735`. La pila de pull requests #10→#16 queda abierta y sin fusionar; no fusiono. |
 
 Lo que **sí** está ejecutado: hipótesis escrita, reproducción con captura y datos de apoyo, issue #15
-abierto con `gh`, prueba roja antes, corrección en base, prueba verde después, y la verificación de
-que la web no regresionó.
+abierto con `gh`, prueba roja antes, corrección en base, prueba verde después en local **y en CI**
+(PR #16, `conclusion=success`), y la verificación de que la web no regresionó.
+
+### 0.1 Predije mal por qué CI iba a quedar rojo, y me equivoqué
+
+Asumí que CI corría contra un proyecto remoto de Supabase al que habría que aplicar la migración a
+mano, así que escribí en la descripción del PR que el job iba a quedar rojo. No fue así:
+
+```
+$ gh run view 46234620397 --log | grep SUPABASE_URL
+  SUPABASE_URL: http://127.0.0.1:54321
+$ grep -n "supabase('start'" scripts/preparar-stack-ci.mjs
+64:  supabase('start', '--exclude', CONTENEDORES_EXCLUIDOS);
+```
+
+CI levanta un stack **efímero** con `supabase start` en el runner, y ese comando aplica
+`supabase/migrations/` en orden de marca de tiempo. La migración nueva estaba en el repo, así que el
+runner la aplicó y la prueba pasó por la razón correcta. El verde de CI es además la prueba más fuerte
+de que el archivo es reproducible desde cero: no depende de que yo lo haya ejecutado a mano.
+
+Lo que sí sigue siendo cierto: no hay proyecto remoto al que aplicar nada, porque no hay proyecto
+remoto. La nota del PR se corrigió al descubrir esto.
 
 ## 1. Qué pidió la guía
 
@@ -153,6 +172,20 @@ filas guardadas que el usuario lee como 'D10-ESP': 1
 
 Y sin regresión visible (`captura-post-migracion.png`): 3 tarjetas reales, `Productos 3 · Stock bajo 1
 · Unidades 14`, y alta desde el formulario con `  d10-post  ` → se guarda recortada y en mayúsculas.
+
+### 5.5 CI del PR #16
+
+```
+Pruebas unitarias y E2E  pass  1m55s   run 46234620397   conclusion=success
+  ✓  12 [escritorio] › tests/sku-duplicado.spec.js:44:1 › la base rechaza un SKU duplicado que solo difiere en espacios (113ms)
+  ✓  13 [escritorio] › tests/sku-duplicado.spec.js:65:1 › el rechazo no modifica la fila que ya existia (32ms)
+  ✓  14 [escritorio] › tests/sku-duplicado.spec.js:86:1 › el formulario web sigue recortando el SKU antes de guardarlo (406ms)
+  ✓  26 [movil] › … (las mismas tres)
+```
+
+No basta con ver `pass`: se comprobó en el log que los seis casos nuevos **corrieron**, y la aserción
+`conEspacio.codigo === '23514'` no puede ser verdadera si el `insert` fue `201` (en ese caso `codigo`
+queda `undefined`). El verde viene de la guarda, no de una prueba vacía.
 
 ## 6. Dos cosas que encontré por el camino y no arreglé
 
