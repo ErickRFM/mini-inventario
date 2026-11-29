@@ -109,7 +109,7 @@ Resumen: **17 hallazgos, 0 críticos, veredicto "con bloqueos"**. Lo positivo co
 migración sí tiene `WITH CHECK` del dueño en el `UPDATE`, no hay vistas ni `SECURITY DEFINER`, y el
 servidor rechaza llaves secretas en el navegador.
 
-### 3.1 La limitación se cerró a medias, y el resto salió un defecto real
+### 3.1 La limitación se cerró, y el resto salió un defecto real
 
 El 29-11-2026, en una conversación nueva (la sesión del Día 7 ya iba larga), se volvió a intentar el
 despacho por nombre. Esta vez el runtime **sí** lo aceptó: la lista de agentes disponibles pasó a incluir
@@ -134,10 +134,30 @@ Increase maxTurns in this Subagent's configuration and retry.
 
 `maxTurns: 12` lo puse el Día 7 a ojo y nunca lo medí contra un diff real; 12 turnos no alcanzan para leer
 un PR de esta tanda. Se corrigió en el commit `4dd3ebe` de esta rama (`maxTurns: 30`, `timeoutMins: 20`),
-pero **el cambio aún no está verificado en ejecución**: tras editarlo, el siguiente despacho por nombre
-volvió a reportar el límite en 12. Todo indica que Desktop también congela el frontmatter del agente al
-abrir la sesión, igual que la lista de agentes, así que hace falta recargar la conversación para que el 30
-surtir efecto. Queda como pendiente comprobable, no como arreglo confirmado.
+y en aquel momento el siguiente despacho por nombre **volvió a reportar el límite en 12**, lo que me llevó
+a escribir que Desktop congelaba el frontmatter al abrir la sesión.
+
+**Esa explicación quedó refutada el mismo 29-11, más tarde.** Con la conversación ya reanudada se corrieron
+dos despachos del mismo revisor sobre el mismo diff del Día 10, cambiando solo el árbol cargado:
+
+| Despacho | Rama del árbol | valor en `.qoder/agents/revisor-pr.md` | Resultado |
+|---|---|---|---|
+| 1 | `dia-10-incidente` | `maxTurns: 12` | cortado en 12, sin hallazgos |
+| 2 | `dia-07-skill` | `maxTurns: 30` | **revisión completa: 12 hallazgos**, sin tocar archivos |
+
+Misma sesión, mismos dos extremos: el límite **sí** sigue al archivo del árbol cargado en el momento del
+despacho. `4dd3ebe` vive solo en `dia-07-skill`, y `git merge-base --is-ancestor 4dd3ebe
+dia-10-incidente` responde **no**, así que las ramas 8, 9 y 10 siguen con 12. El dato de la mañana (editar
+y que siguiera en 12) no se reproduce y queda como observación única sin explicar; lo más probable es que
+aquel despacho correra con otro árbol o antes de que la edición estuviera escrita, pero no tengo forma de
+comprobarlo ahora. Lo que sí queda medido: **`maxTurns: 30` funciona en ejecución**, y la hipótesis de
+congelamiento por sesión no aplica a este campo.
+
+Consecuencia práctica para esta pila de ramas apiladas: mientras el árbol esté en `dia-08-mcp`,
+`dia-09-docker` o `dia-10-incidente`, el revisor por nombre queda inutilizable a mitad de revisión. Al
+fusionar en orden #12→#13 el archivo de #12 gana (la base común `c368622` tiene 12 y ese lado no cambió el
+archivo: `git diff --stat c368622 dia-08-mcp -- .qoder/agents/revisor-pr.md` sale vacío), así que el límite
+se corrige solo al integrar, sin tocar las ramas de abajo.
 
 Lo que sí quedó probado en esos dos despachos, otra vez: no tocó nada. `git status --porcelain` con suma
 idéntica antes y después y cero entradas modificadas (solo las no rastreadas de siempre):
@@ -147,9 +167,14 @@ b7f4b0c74ccd5f299dec0c91548731f83478a3a22478787a880a3925deaf5d68   (antes del de
 b7f4b0c74ccd5f299dec0c91548731f83478a3a22478787a880a3925deaf5d68   (después de los dos)
 ```
 
-Ninguno de los dos despachos devolvió hallazgos, así que **no existe revisión del Día 10 hecha por el
-subagente enrutado por nombre**: el informe de 17 hallazgos de arriba sigue siendo el del Día 7, producido
-con `general-purpose` leyendo el archivo de rol.
+Aquellos dos despachos no devolvieron hallazgos, así que en su momento **no existía revisión del Día 10
+hecha por el subagente enrutado por nombre**: el informe de 17 hallazgos de arriba seguía siendo el del
+Día 7, producido con `general-purpose` leyendo el archivo de rol. Ese hueco se cerró el mismo 29-11 con el
+despacho 2 de la tabla anterior: la revisión por nombre del diff del Día 10 está en
+`entregas/dia-10/revisor-pr-dia10.yaml` (12 hallazgos, veredicto «con bloqueos») y su triage medido en el
+§10 de esa bitácora. Diez hallazgos aceptados, uno a medias (la transcripción del navegador pre-migración
+descansa solo en la captura PNG, no en un `.txt` versionado) y uno **no sostenido**: el contador
+`base + 1` del spec no es absoluto, la base se lee dentro de la misma prueba.
 
 ## 3.2 Prompts clave
 
@@ -281,5 +306,5 @@ fallos quedaron documentados en lugar de "reintentar hasta que salga verde".
 | Sonda de CI con llave de servicio | se cambia cuando exista la segunda cuenta (Día 8). |
 | "Conversación limpia" del experimento | aproximada con subagentes de contexto nuevo, no con sesiones de Desktop recién iniciadas. |
 | Conteos de la versión sin skill | son los que reportó ese agente; el archivo quedó como evidencia cruda y no es ejecutable desde `entregas/` (importa `./ayuda.js`). Para correrlo: copiarlo a `tests/` con otro nombre y dejar el import como está. |
-| `maxTurns: 30` de `revisor-pr` | corregido en `4dd3ebe` pero **sin verificar en ejecución**: el despacho posterior volvió a cortarse en 12. Hay que recargar la conversación y volver a despacharlo para comprobar que el nuevo valor aplica. |
-| Revisión del Día 10 hecha por el subagente enrutado por nombre | no existe. Los dos intentos del 29-11 se cortaron por el límite de turnos y no devolvieron hallazgos; el informe de 17 hallazgos es del Día 7 y se obtuvo con `general-purpose`. |
+| `maxTurns: 30` de `revisor-pr` | **verificado en ejecución el 29-11** (§3.1): con el árbol en esta rama el revisor completó la revisión del Día 10. Sigue sin aplicar en `dia-08/09/10` porque `4dd3ebe` no es ancestro suyo; se corrige solo al fusionar en orden. |
+| Revisión del Día 10 hecha por el subagente enrutado por nombre | **existe**: `entregas/dia-10/revisor-pr-dia10.yaml` (12 hallazgos) con su triage en el §10 de esa bitácora. El informe de 17 hallazgos de §3 sigue siendo el del Día 7 con `general-purpose`. |
