@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main, "dia-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas unitarias y E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Preparar el entorno de pruebas
+        # Los secretos entran renombrados porque un env del job tendría más
+        # prioridad que lo que este paso escriba en GITHUB_ENV.
+        env:
+          CI_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          CI_SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          CI_TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+          CI_TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: node scripts/preparar-stack-ci.mjs
+
+      - name: Instalar Chromium y sus dependencias
+        run: npx playwright install --with-deps chromium
+
+      - name: Pruebas unitarias
+        run: npm test
+
+      - name: Pruebas de Playwright
+        run: npx playwright test
+
+      - name: Subir el reporte de Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: error
+          retention-days: 7
