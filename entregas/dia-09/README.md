@@ -7,7 +7,7 @@
 | 02 Publicar en Render (Web Service, secretos, URL pública) | **No hecho** | Requiere la cuenta de Render de Erick. No creé servicios ni toqué consolas en la nube. |
 | 03 Conectar el MCP de Render | **No hecho** | No hay conector de Render en el catálogo oficial de Qoder (búsqueda `kinds=["mcp"]`, `totalSize=0`, `failures=[]`). El endpoint `https://mcp.render.com/mcp` responde **401**: existe y pide credencial, que solo él puede dar. Ver `estado-render.txt`. |
 | 05 "esperar el despliegue correcto y comprobar la URL" | **No hecho** | Depende del 02. |
-| Prerrequisito de la guía: "main con pruebas verdes" | **No cumplido** | `main` sigue en `ebfb735` (Día 6 documentado). La pila #10→#13 está abierta y sin fusionar porque la instrucción permanente es no hacer merge. |
+| Prerrequisito de la guía: "main con pruebas verdes" | **No cumplido** | `main` sigue en `ebfb735` (Día 6 documentado). La pila #10→#14 está abierta y sin fusionar porque la instrucción permanente es no hacer merge. |
 
 Los pasos 01 y 04 están ejecutados con salida real, y el 05 tiene su equivalente local (reparar el
 `Dockerfile` y volver a verificar). La "URL pública" se sustituye por una URL publicada por Docker en
@@ -131,6 +131,19 @@ El punto 4 es un fallo **mío** que va documentado: intenté romper el check mat
 `pkill` y con `kill -STOP 1`, y el healthcheck siguió en `healthy`. No era el check fallando: es que
 el PID 1 de un namespace de PID **ignora SIGTERM y SIGSTOP** salvo que el proceso registre handler, y
 Node no lo registra. `ps` mostró `STAT=S`, no `T`. La mutación válida es la del punto 3.
+
+### 3.5 CI del PR #14
+
+La imagen no sustituye la prueba: el `Dockerfile` no se ejecuta en CI (allí las pruebas corren contra
+`npm start` en el runner), así que el verde dice que la app sigue pasando unitarias y E2E con estos
+archivos nuevos en el repo, no que la imagen se construya en GitHub.
+
+```
+$ gh run view 46233057785 --json status,conclusion,headBranch,event
+{"conclusion":"success","headBranch":"dia-09-docker","event":"pull_request","status":"completed"}
+```
+
+`Pruebas unitarias y E2E` → `pass 1m48s`. Verificado sobre la rama ya empujada; no fusioné.
 
 ## 4. Los tres errores que cometí y cómo se vieron
 
