@@ -28,17 +28,35 @@ disponibles de la sesión pasó a listar
 
 ## 2. Comparación con skill / sin skill
 
-Mismo pedido para los dos agentes, mismo envoltorio neutro, única diferencia la skill:
+Mismo pedido para los dos agentes, mismo envoltorio neutro, única diferencia la skill. Los dos prompts
+reales, sacados del historial de la sesión (no de memoria), compartían este pedido textual — que es el que
+dicta la guía:
 
-> "Escribe una prueba de Playwright para el flujo de editar la cantidad de un producto en Mini
-> Inventario. Debe comprobar que el cambio se refleja en la pantalla y que quedó guardado. Usa las
-> credenciales del entorno, no inventes valores, y ejecuta la prueba antes de entregar. No modifiques
-> producción (`public/`, `server.js`) ni `playwright.config.js`."
+> Escribe una prueba de Playwright para editar un producto
+
+y diferían solo en esta instrucción añadida al de la derecha:
+
+| | sin skill | con skill |
+|---|---|---|
+| Instrucción sobre la skill | `No uses ninguna skill del proyecto; resuelve la tarea con lo que puedas leer en el código.` | `Antes de escribir cualquier línea de código, invoca la herramienta Skill con skill: "pruebas-inventario" y aplica sus reglas. En tu respuesta final indica si la skill se cargó correctamente o no.` |
+
+El resto del envoltorio era idéntico en ambos: un archivo nuevo máximo dentro de `tests/`, no modificar
+`tests/ayuda.js`, `playwright.config.js`, `public/` ni `server.js`, no usar git que altere estado, no
+instalar paquetes, ejecutar con `npx playwright test <ruta>` y decir explícitamente si no se pudo ejecutar
+en lugar de afirmar que pasó, y no inventar selectores: verificarlos leyendo `public/index.html`,
+`public/app.js`, `tests/inventario.spec.js` y `tests/ayuda.js`.
+
+> Corrección de esta bitácora el 29-11-2026, al auditar los diez reportes contra el historial: la versión
+> que estaba citada aquí («Escribe una prueba de Playwright para el flujo de editar la cantidad de un
+> producto… Debe comprobar que el cambio se refleja en la pantalla y que quedó guardado») **no es el prompt
+> que se envió**. Era una paráfrasis más larga que el original, escrita de recuerdo. Los resultados de la
+> tabla siguen siendo los de aquella corrida; solo estaba mal citado el insumo. Exactamente el fallo que el
+> Día 10 describe en su §0.2: copiar un valor recordado en vez de medirlo otra vez.
 
 | | sin skill | con skill |
 |---|---|---|
 | Archivo | `entregas/dia-07/sin-skill-editar-producto.spec.js` | `tests/editar-producto.spec.js` |
-| Tamaño | 5 124 B | 3 531 B (luego 4 250 B con el caso extra §5) |
+| Tamaño | 5 124 B | 3 531 B en la primera corrida; **4 635 B** en el blob commiteado (`ec93da9`) |
 | Pruebas | 4 | 2 (3 tras §5) |
 | `nth(` | 4 | **0** |
 | Aserciones sobre el copy exacto | 4 (`toHaveText('Cantidad de Taladro manual actualizada.')`, `toContainText('se agregó al inventario')`) | **0** (la única mención de `#feedback` es un comentario) |
@@ -90,6 +108,73 @@ Resumen: **17 hallazgos, 0 críticos, veredicto "con bloqueos"**. Lo positivo co
 `tests/.auth/sesion.json` (con JWT reales) están ignorados, `.env.example` no trae valores, la
 migración sí tiene `WITH CHECK` del dueño en el `UPDATE`, no hay vistas ni `SECURITY DEFINER`, y el
 servidor rechaza llaves secretas en el navegador.
+
+### 3.1 La limitación se cerró a medias, y el resto salió un defecto real
+
+El 29-11-2026, en una conversación nueva (la sesión del Día 7 ya iba larga), se volvió a intentar el
+despacho por nombre. Esta vez el runtime **sí** lo aceptó: la lista de agentes disponibles pasó a incluir
+
+```
+revisor-pr: Revisa el diff de un pull request de Mini Inventario buscando secretos filtrados,
+cambios sin pruebas y consultas sin protección por usuario. Devuelve hallazgos con archivo, línea y
+gravedad. Nunca modifica archivos.
+```
+
+Así que la explicación del Día 7 era correcta y queda confirmada por el contraste: Desktop toma la lista
+de subagentes al **iniciar** la sesión. Un agente creado a mitad de conversación no es enrutable por nombre
+hasta la siguiente; en la sesión nueva ya lo es. Lo no probado entonces, probado ahora.
+
+Al correrlo apareció otro defecto, esta vez mío y del archivo que entregué. Dos despachos, ambos cortados
+por el mismo límite:
+
+```
+Reached the maximum turn limit (12). The task may be incomplete.
+Increase maxTurns in this Subagent's configuration and retry.
+```
+
+`maxTurns: 12` lo puse el Día 7 a ojo y nunca lo medí contra un diff real; 12 turnos no alcanzan para leer
+un PR de esta tanda. Se corrigió en el commit `4dd3ebe` de esta rama (`maxTurns: 30`, `timeoutMins: 20`),
+pero **el cambio aún no está verificado en ejecución**: tras editarlo, el siguiente despacho por nombre
+volvió a reportar el límite en 12. Todo indica que Desktop también congela el frontmatter del agente al
+abrir la sesión, igual que la lista de agentes, así que hace falta recargar la conversación para que el 30
+surtir efecto. Queda como pendiente comprobable, no como arreglo confirmado.
+
+Lo que sí quedó probado en esos dos despachos, otra vez: no tocó nada. `git status --porcelain` con suma
+idéntica antes y después y cero entradas modificadas (solo las no rastreadas de siempre):
+
+```
+b7f4b0c74ccd5f299dec0c91548731f83478a3a22478787a880a3925deaf5d68   (antes del despacho)
+b7f4b0c74ccd5f299dec0c91548731f83478a3a22478787a880a3925deaf5d68   (después de los dos)
+```
+
+Ninguno de los dos despachos devolvió hallazgos, así que **no existe revisión del Día 10 hecha por el
+subagente enrutado por nombre**: el informe de 17 hallazgos de arriba sigue siendo el del Día 7, producido
+con `general-purpose` leyendo el archivo de rol.
+
+## 3.2 Prompts clave
+
+La rúbrica del curso vale 20 puntos por «prompts clave, un error de la IA, un comando aprobado o rechazado
+y cómo comprobaste», y esta bitácora no listaba los prompts. Se agregan el 29-11-2026. Los dos que la guía
+del Día 7 prescribe, textuales:
+
+> Crea una skill llamada pruebas-inventario en la ruta correcta para este agente. Debe indicar: usar
+> Playwright en tests/, leer credenciales del entorno, usar un SKU único por prueba, borrar lo creado,
+> seleccionar elementos por rol o etiqueta, y cubrir el caso correcto y un caso de error. La descripción
+> debe activarse cuando se pidan pruebas de Mini Inventario.
+
+> Crea un subagente llamado revisor-pr en el formato correcto para este agente. Su trabajo es revisar
+> `git diff main` en busca de secretos, cambios sin pruebas y consultas sin protección por usuario. Debe
+> responder con una lista de hallazgos, archivo y gravedad. No debe modificar archivos ni ejecutar comandos
+> que cambien el proyecto.
+
+El primero se pidió tal cual y produjo las 21 reglas de §1 en `.agents/skills/pruebas-inventario/SKILL.md`,
+que es la ruta que la propia guía marca para Codex. El segundo produjo el archivo de §3, pero en
+`.qoder/agents/revisor-pr.md` y no en `.codex/agents/revisor-pr.toml`: la tabla de la guía cubre Claude
+Code y Codex, y este agente es Qoder Desktop, que usa frontmatter YAML con `name`, `description` y `tools`.
+La salida del subagente es YAML, no TOML, así que el formato de la guía no era aplicable; la ruta y el
+formato verificados en runtime son los de la tabla de §3.1.
+
+Los otros dos prompts, los del experimento, están transcritos en §2 con su diferencia real.
 
 ## 4. Hallazgo atendido: `tests/ayuda.js:61` (ALTO)
 
@@ -196,3 +281,5 @@ fallos quedaron documentados en lugar de "reintentar hasta que salga verde".
 | Sonda de CI con llave de servicio | se cambia cuando exista la segunda cuenta (Día 8). |
 | "Conversación limpia" del experimento | aproximada con subagentes de contexto nuevo, no con sesiones de Desktop recién iniciadas. |
 | Conteos de la versión sin skill | son los que reportó ese agente; el archivo quedó como evidencia cruda y no es ejecutable desde `entregas/` (importa `./ayuda.js`). Para correrlo: copiarlo a `tests/` con otro nombre y dejar el import como está. |
+| `maxTurns: 30` de `revisor-pr` | corregido en `4dd3ebe` pero **sin verificar en ejecución**: el despacho posterior volvió a cortarse en 12. Hay que recargar la conversación y volver a despacharlo para comprobar que el nuevo valor aplica. |
+| Revisión del Día 10 hecha por el subagente enrutado por nombre | no existe. Los dos intentos del 29-11 se cortaron por el límite de turnos y no devolvieron hallazgos; el informe de 17 hallazgos es del Día 7 y se obtuvo con `general-purpose`. |
