@@ -58,7 +58,11 @@ export async function agregarProducto(page, { nombre, sku, cantidad, minimo }) {
   await page.fill('#cantidad', String(cantidad));
   await page.fill('#minimo', String(minimo));
   await page.click('#add-button');
-  await expect(page.locator('#feedback')).toContainText('se agregó al inventario');
+  // Señal de estado en lugar del texto de #feedback: el Día 6 rompió CI solo por reescribir
+  // el mensaje, aunque el producto se guardaba bien.
+  const tarjeta = tarjetaDe(page, sku);
+  await expect(tarjeta).toBeVisible();
+  await expect(tarjeta.getByLabel('Nueva cantidad')).toHaveValue(String(cantidad));
 }
 
 export function tarjetaDe(page, sku) {
