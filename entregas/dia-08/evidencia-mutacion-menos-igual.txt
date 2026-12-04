@@ -1,0 +1,25 @@
+    "sku": "BAJO-KNYKR1",
+    "cantidad": 2,
+    "minimo": 5,
+    "faltan": 3
+  },
+  {
+    "nombre": "Nivel de burbuja",
+    "sku": "IGUAL-I4XRYK",
+    "cantidad": 5,
+    "minimo": 5,
+    "faltan": 0
+  }
+]
+productos por debajo del minimo: 2  |  unidades por reponer: 3
+
+control con < estricto (servidor original, restaurado):
+  {
+    "nombre": "Cinta métrica",
+    "sku": "BAJO-KNYKR1",
+    "cantidad": 2,
+    "minimo": 5,
+    "faltan": 3
+  }
+]
+productos por debajo del minimo: 1  |  unidades por reponer: 3

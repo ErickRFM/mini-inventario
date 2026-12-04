@@ -1,0 +1,9 @@
+sonda ajena sembrada en la base: FALLO-CERRADO-D8
+
+1) sin GUC (fail-closed): []
+2) GUC = usuario del .env: ['BAJO-KNYKR1', 'EDIT-GVPO6P', 'IGUAL-I4XRYK']
+3) GUC forjado a otro usuario: ['FALLO-CERRADO-D8']
+   -> la forja del GUC atraviesa el recorte: True
+   -> por eso MCP_USER_ID no es un parámetro de ninguna herramienta.
+
+sonda eliminada, filas restantes: 0
